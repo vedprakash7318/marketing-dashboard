@@ -17,7 +17,7 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = typeof window !== 'undefined' ? window.localStorage.getItem('tailly_auth_token') : null;
+    const token = typeof window !== 'undefined' ? window.localStorage.getItem('digicoders_auth_token') : null;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

@@ -14,10 +14,7 @@ import {
 } from 'recharts';
 import {
   Activity,
-  ArrowDownRight,
-  ArrowUpRight,
   Flame,
-  Info,
   PackageX,
   TrendingDown,
   TrendingUp,
@@ -180,7 +177,7 @@ export default function DemandAnalysis() {
         const neg = row.demandGrowthPct < 0;
         return (
           <span
-            className={`inline-flex items-center gap-0.5 font-semibold tabular-nums ${
+            className={`font-semibold tabular-nums ${
               pos
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : neg
@@ -188,8 +185,6 @@ export default function DemandAnalysis() {
                   : 'text-slate-500'
             }`}
           >
-            {pos && <ArrowUpRight className="h-3.5 w-3.5" />}
-            {neg && <ArrowDownRight className="h-3.5 w-3.5" />}
             {formatPercent(row.demandGrowthPct)}
           </span>
         );
@@ -222,74 +217,51 @@ export default function DemandAnalysis() {
 
   return (
     <div className="space-y-6">
-      {/* Methodology Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/60 px-4 py-3 text-xs dark:border-indigo-500/25 dark:bg-indigo-500/10">
-        <div className="flex items-center gap-2.5 text-indigo-900 dark:text-indigo-200">
-          <Info className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-          <span>
-            <strong>Quantity & Frequency Demand Model:</strong> Demand Score (0–100) is computed strictly from{' '}
-            <strong>order unit quantities (55%)</strong> and <strong>distinct order frequency (45%)</strong>{' '}
-            across non-cancelled orders — independent of unit price or revenue.
-          </span>
-        </div>
-      </div>
-
       {/* Demand KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KPICard
-          title="Total Units Demanded"
+          title="Units Demanded"
           value={formatNumber(totalUnitsDemanded)}
           growthPct={overallDemandGrowth}
-          comparisonLabel={`vs ${formatNumber(totalPrevUnitsDemanded)} units prev`}
           icon={Activity}
           accentColor="indigo"
         />
         <KPICard
-          title="Most Demanded SKU"
+          title="Most Demanded"
           value={topDemanded ? `${topDemanded.demandScore}/100` : '0'}
-          subValue={topDemanded?.name || 'No demand'}
-          comparisonLabel={
-            topDemanded
-              ? `${topDemanded.unitsDemanded} units • ${topDemanded.demandOrderFrequency} orders`
-              : undefined
-          }
+          subValue={topDemanded?.name}
           icon={Flame}
           accentColor="amber"
           onClick={topDemanded ? () => navigate(`/products/${topDemanded.id}`) : undefined}
         />
         <KPICard
-          title="Fastest Rising Demand"
+          title="Fastest Rising"
           value={topRising ? formatPercent(topRising.demandGrowthPct) : '0.0%'}
-          subValue={topRising?.name || 'None surging'}
-          comparisonLabel={`${increasingDemand.length} increasing SKUs`}
+          subValue={topRising?.name}
           icon={TrendingUp}
           accentColor="emerald"
           onClick={topRising ? () => navigate(`/products/${topRising.id}`) : undefined}
         />
         <KPICard
-          title="Sharpest Decline"
+          title="Top Decline"
           value={topFalling ? formatPercent(topFalling.demandGrowthPct) : '0.0%'}
-          subValue={topFalling?.name || 'None declining'}
-          comparisonLabel={`${decreasingDemand.length} decreasing SKUs`}
+          subValue={topFalling?.name}
           icon={TrendingDown}
           accentColor="rose"
           onClick={topFalling ? () => navigate(`/products/${topFalling.id}`) : undefined}
         />
         <KPICard
-          title="Zero-Order Products"
+          title="Zero Orders"
           value={formatNumber(zeroOrderProducts.length)}
-          subValue={`${products.filter((p) => p.neverSoldEver).length} never sold ever`}
-          badgeText="Zero demand"
           icon={PackageX}
           accentColor="sky"
           onClick={() => setDemandTab('zero')}
         />
       </div>
 
-      {/* Interactive Demand Segments (Most, Least, Increasing, Decreasing, Zero) */}
+      {/* Interactive Demand Segments */}
       <ChartCard
-        title="Product Demand Intelligence"
-        subtitle="Ranked by real unit quantities & order frequency momentum"
+        title="Demand Rankings (Qty & Frequency)"
         actions={
           <div className="flex flex-wrap gap-1.5">
             {DEMAND_TABS.map((t) => (
@@ -355,10 +327,7 @@ export default function DemandAnalysis() {
 
       {/* Weekly, Monthly & Customer Demand Trends */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <ChartCard
-          title="Weekly Demand Comparison"
-          subtitle="Current vs prior equivalent period units demanded"
-        >
+        <ChartCard title="Weekly Demand">
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weeklyDemand} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
@@ -374,10 +343,7 @@ export default function DemandAnalysis() {
           </div>
         </ChartCard>
 
-        <ChartCard
-          title="Monthly Demand Comparison"
-          subtitle="Monthly unit volume & order frequency"
-        >
+        <ChartCard title="Monthly Demand">
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyDemand} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
@@ -393,10 +359,7 @@ export default function DemandAnalysis() {
           </div>
         </ChartCard>
 
-        <ChartCard
-          title="Customer Demand Trends"
-          subtitle="Unique active buyers vs order count weekly"
-        >
+        <ChartCard title="Buyer Demand">
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={weeklyDemand} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
@@ -433,10 +396,8 @@ export default function DemandAnalysis() {
         </ChartCard>
       </div>
 
-      {/* Complete Demand Ranking Table */}
       <DataTable
-        title="Complete Product Demand Matrix"
-        subtitle="Sortable demand velocity, order frequency, and momentum across all catalog SKUs"
+        title="Product Demand List"
         data={products}
         columns={demandColumns}
         defaultSortKey="demandScore"

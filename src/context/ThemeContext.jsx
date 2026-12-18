@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext(null);
 
-const STORAGE_KEY = 'tailly_bi_theme';
+const STORAGE_KEY = 'digicoders_sales_theme';
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {

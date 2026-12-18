@@ -16,15 +16,15 @@ import CustomTooltip from '../common/CustomTooltip';
 
 export function ActiveInactiveDonut({ active = 0, inactive = 0, neverOrdered = 0 }) {
   const data = [
-    { name: 'Active Customers', value: active, color: '#10B981' },
-    { name: 'Inactive Customers', value: inactive, color: '#F59E0B' },
+    { name: 'Active', value: active, color: '#10B981' },
+    { name: 'Inactive', value: inactive, color: '#F59E0B' },
     { name: 'Never Ordered', value: neverOrdered, color: '#94A3B8' },
   ];
   const total = active + inactive + neverOrdered;
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <div className="h-[210px] w-full sm:w-1/2">
+    <div className="flex flex-col gap-3">
+      <div className="h-[170px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -33,8 +33,8 @@ export function ActiveInactiveDonut({ active = 0, inactive = 0, neverOrdered = 0
               nameKey="name"
               cx="50%"
               cy="50%"
-              innerRadius={54}
-              outerRadius={80}
+              innerRadius={48}
+              outerRadius={70}
               paddingAngle={3}
             >
               {data.map((entry) => (
@@ -45,17 +45,17 @@ export function ActiveInactiveDonut({ active = 0, inactive = 0, neverOrdered = 0
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <div className="flex-1 space-y-3">
+      <div className="space-y-2.5">
         {data.map((item) => {
           const pct = total > 0 ? ((item.value / total) * 100).toFixed(1) : '0.0';
           return (
             <div key={item.name} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-200">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
                   {item.name}
                 </span>
-                <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
+                <span className="shrink-0 font-semibold tabular-nums text-slate-900 dark:text-white">
                   {item.value} <span className="font-normal text-slate-400">({pct}%)</span>
                 </span>
               </div>
@@ -73,7 +73,7 @@ export function ActiveInactiveDonut({ active = 0, inactive = 0, neverOrdered = 0
   );
 }
 
-export default function CustomerAnalyticsChart({ data = [], height = 270 }) {
+export default function CustomerAnalyticsChart({ data = [], height = 260 }) {
   const { isDark } = useTheme();
   const gridColor = isDark ? '#1E293B' : '#E2E8F0';
   const tickColor = isDark ? '#94A3B8' : '#64748B';
@@ -101,14 +101,14 @@ export default function CustomerAnalyticsChart({ data = [], height = 270 }) {
           <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="circle" iconSize={8} />
           <Bar
             dataKey="newCustomers"
-            name="New Customers"
+            name="New"
             stackId="cust"
             fill="#6366F1"
             radius={[0, 0, 0, 0]}
           />
           <Bar
             dataKey="returningCustomers"
-            name="Returning Customers"
+            name="Returning"
             stackId="cust"
             fill="#0EA5E9"
             radius={[4, 4, 0, 0]}

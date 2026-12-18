@@ -44,7 +44,7 @@ import { OrdersStatusBarChart } from '../components/charts/SalesBarChart';
 export default function OrderAnalytics() {
   const navigate = useNavigate();
   const { dataset, analytics, loading, getTimeSeries } = useAnalytics();
-  const { dateWindow, resetFilter } = useDateFilter();
+  const { resetFilter } = useDateFilter();
   const { settings } = useSettings();
   const { isDark } = useTheme();
 
@@ -201,46 +201,38 @@ export default function OrderAnalytics() {
   return (
     <div className="space-y-6">
       {/* Order KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KPICard
           title="Total Orders"
           value={formatNumber(summary.totalOrders)}
           growthPct={summary.ordersGrowthPct}
-          comparisonLabel={`vs ${formatNumber(summary.previous.totalOrders)} prev`}
           icon={ShoppingCart}
           accentColor="indigo"
           sparklineData={sparkSeries}
           sparklineKey="orders"
         />
         <KPICard
-          title="Completed Orders"
+          title="Completed"
           value={formatNumber(summary.completedOrders)}
-          subValue={`${summary.totalOrders > 0 ? ((summary.completedOrders / summary.totalOrders) * 100).toFixed(1) : 0}% completion rate`}
-          badgeText={`${summary.refundedOrders} refunded`}
           icon={CheckCircle2}
           accentColor="emerald"
         />
         <KPICard
-          title="Pending Orders"
+          title="Pending"
           value={formatNumber(summary.pendingOrders)}
-          subValue="Awaiting fulfillment"
-          badgeText="In pipeline"
           icon={Clock}
           accentColor="amber"
         />
         <KPICard
-          title="Cancelled Orders"
+          title="Cancelled"
           value={formatNumber(summary.cancelledOrders)}
-          subValue={`${summary.totalOrders > 0 ? ((summary.cancelledOrders / summary.totalOrders) * 100).toFixed(1) : 0}% cancellation rate`}
-          badgeText="Excluded from revenue"
           icon={XCircle}
           accentColor="rose"
         />
         <KPICard
-          title="Average Orders / Day"
+          title="Orders / Day"
           value={formatDecimal(summary.avgOrdersPerDay, 1)}
           growthPct={avgOrdersGrowth}
-          comparisonLabel={`Across ${dateWindow.dayCount} days`}
           icon={CalendarClock}
           accentColor="blue"
         />
@@ -249,8 +241,7 @@ export default function OrderAnalytics() {
       {/* Orders by Week / Month / Year + Order Status Distribution */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <ChartCard
-          title="Orders by Week, Month & Year"
-          subtitle="Stacked order status volume over time"
+          title="Orders Trend"
           className="xl:col-span-8"
           actions={
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700/80 dark:bg-slate-800/70">
@@ -275,8 +266,7 @@ export default function OrderAnalytics() {
         </ChartCard>
 
         <ChartCard
-          title="Order Status Distribution"
-          subtitle="Breakdown across all order outcomes"
+          title="Status Split"
           className="xl:col-span-4"
         >
           <div className="h-[200px] w-full">
@@ -325,10 +315,7 @@ export default function OrderAnalytics() {
 
       {/* Most Active Ordering Periods + Order Value Distribution + Multi-Year Trajectory */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <ChartCard
-          title="Most Active Ordering Days"
-          subtitle="Order count distribution by weekday"
-        >
+        <ChartCard title="Weekday Orders">
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={ordersByDayOfWeek} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -342,10 +329,7 @@ export default function OrderAnalytics() {
           </div>
         </ChartCard>
 
-        <ChartCard
-          title="Peak Ordering Hours"
-          subtitle="Hourly activity pattern across business hours"
-        >
+        <ChartCard title="Peak Hours">
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={ordersByHour} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -365,10 +349,7 @@ export default function OrderAnalytics() {
           </div>
         </ChartCard>
 
-        <ChartCard
-          title="Order Value Distribution"
-          subtitle="Orders segmented by ticket size brackets"
-        >
+        <ChartCard title="Order Value Ranges">
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={orderValueDistribution} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -383,11 +364,7 @@ export default function OrderAnalytics() {
         </ChartCard>
       </div>
 
-      {/* Multi-year summary strip */}
-      <ChartCard
-        title="Annual Order Volume Growth (Full Historical Dataset)"
-        subtitle="Multi-year order trend across 2024–2026"
-      >
+      <ChartCard title="Yearly Orders">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {yearlyAllTimeSeries.map((yr) => (
             <div
@@ -413,8 +390,7 @@ export default function OrderAnalytics() {
 
       {/* Detailed Order Table */}
       <DataTable
-        title="Detailed Order Ledger"
-        subtitle="Click any order row to inspect full line items, discounts, and refunds"
+        title="All Orders"
         data={filteredOrders}
         columns={orderColumns}
         defaultSortKey="orderDate"

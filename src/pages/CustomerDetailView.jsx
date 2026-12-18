@@ -92,17 +92,17 @@ export default function CustomerDetailView() {
   const purchasedColumns = [
     {
       key: 'productName',
-      label: 'Product Name',
+      label: 'Product',
       sortable: true,
       render: (row) => (
-        <div className="flex items-center gap-3 min-w-[200px]">
+        <div className="flex items-center gap-2.5 min-w-[170px]">
           <ProductThumb product={row} size="sm" />
           <div className="min-w-0">
             <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
               {row.productName}
             </p>
-            <p className="truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
-              {row.sku} • {row.category}
+            <p className="truncate font-mono text-[10px] text-slate-500 dark:text-slate-400">
+              {row.sku}
             </p>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function CustomerDetailView() {
     },
     {
       key: 'quantity',
-      label: 'Total Qty',
+      label: 'Qty',
       align: 'right',
       sortable: true,
       render: (row) => (
@@ -128,34 +128,34 @@ export default function CustomerDetailView() {
     },
     {
       key: 'avgQtyPerOrder',
-      label: 'Avg Qty / Order',
+      label: 'Avg Qty',
       align: 'right',
       sortable: true,
       render: (row) => <span className="tabular-nums">{formatDecimal(row.avgQtyPerOrder, 1)}</span>,
     },
     {
       key: 'avgPricePaid',
-      label: 'Avg Paid Price',
+      label: 'Avg Price',
       align: 'right',
       sortable: true,
       render: (row) => (
-        <span className="tabular-nums">{formatCurrencyExact(row.avgPricePaid, currency)}</span>
+        <span className="whitespace-nowrap tabular-nums">{formatCurrency(row.avgPricePaid)}</span>
       ),
     },
     {
       key: 'spending',
-      label: 'Total Net Spend',
+      label: 'Total Spend',
       align: 'right',
       sortable: true,
       render: (row) => (
-        <span className="font-bold tabular-nums text-slate-900 dark:text-white">
-          {formatCurrencyExact(row.spending, currency)}
+        <span className="whitespace-nowrap font-bold tabular-nums text-slate-900 dark:text-white">
+          {formatCurrencyExact(row.spending)}
         </span>
       ),
     },
     {
       key: 'shareOfCustomerSpendPct',
-      label: 'Wallet Share',
+      label: 'Share',
       align: 'right',
       sortable: true,
       render: (row) => (
@@ -177,7 +177,7 @@ export default function CustomerDetailView() {
     },
     {
       key: 'action',
-      label: 'Single Product Analytics',
+      label: 'Inspect',
       align: 'right',
       sortable: false,
       render: (row) => {
@@ -459,70 +459,48 @@ export default function CustomerDetailView() {
           <div className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" />
             <span>
-              First order:{' '}
-              <strong className="text-slate-800 dark:text-slate-200">
-                {formatDate(customer.firstOrderDate)}
-              </strong>
+              First: <strong className="text-slate-800 dark:text-slate-200">{formatDate(customer.firstOrderDate)}</strong>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" />
             <span>
-              Last order:{' '}
-              <strong className="text-slate-800 dark:text-slate-200">
-                {formatDate(customer.lastOrderDate)}
-              </strong>{' '}
-              ({formatRelativeDays(customer.daysSinceLastOrder)})
+              Last: <strong className="text-slate-800 dark:text-slate-200">{formatDate(customer.lastOrderDate)}</strong> ({formatRelativeDays(customer.daysSinceLastOrder)})
             </span>
           </div>
-          <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
-            {purchasedProducts.length} distinct products bought • {unpurchasedProducts.length} cross-sell SKUs available
-          </span>
         </div>
       </div>
 
       {/* Customer Behavioral KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KPICard
-          title="Lifetime Spending"
-          value={formatCurrency(customer.lifetimeSpending, currency)}
-          subValue={`${formatCurrency(customer.totalSpending, currency)} in active range`}
-          badgeText={`${customer.lifetimeOrders} lifetime orders`}
+          title="Lifetime Spend"
+          value={formatCurrency(customer.lifetimeSpending)}
           icon={DollarSign}
           accentColor="indigo"
         />
         <KPICard
-          title="Period Spending"
-          value={formatCurrency(customer.totalSpending, currency)}
+          title="Period Spend"
+          value={formatCurrency(customer.totalSpending)}
           growthPct={customer.spendingGrowthPct}
-          comparisonLabel={`vs ${formatCurrency(customer.prevSpending, currency)} prev`}
           icon={ShoppingCart}
           accentColor="blue"
         />
         <KPICard
-          title="Revenue Contribution"
+          title="Revenue Share"
           value={`${customer.lifetimeRevenueContributionPct}%`}
-          subValue={`${customer.periodRevenueContributionPct}% of period revenue`}
-          badgeText="Company share"
           icon={Percent}
           accentColor="emerald"
         />
         <KPICard
-          title="Purchase Frequency"
-          value={`${formatDecimal(customer.purchaseFrequencyPerMonth, 2)} / mo`}
-          subValue={
-            customer.avgDaysBetweenOrders
-              ? `Avg ${Math.round(customer.avgDaysBetweenOrders)} days between orders`
-              : 'Single or zero order history'
-          }
+          title="Orders / Month"
+          value={`${formatDecimal(customer.purchaseFrequencyPerMonth, 2)}`}
           icon={Repeat}
           accentColor="violet"
         />
         <KPICard
-          title="Lifetime Avg Order Value"
-          value={formatCurrency(customer.lifetimeAOV, currency)}
-          subValue={`${formatNumber(customer.lifetimeUnits)} total units purchased`}
-          badgeText={`Period AOV ${formatCurrency(customer.averageOrderValue, currency)}`}
+          title="Avg Order Value"
+          value={formatCurrency(customer.lifetimeAOV)}
           icon={Package}
           accentColor="amber"
         />
@@ -530,48 +508,42 @@ export default function CustomerDetailView() {
 
       {/* ALL PRODUCT LIST FOR THIS SINGLE CUSTOMER */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setProductListTab('purchased')}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                productListTab === 'purchased'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              <Package className="h-3.5 w-3.5" />
-              All Purchased Products ({purchasedProducts.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setProductListTab('unpurchased')}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                productListTab === 'unpurchased'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Cross-Sell Opportunities — Not Bought Yet ({unpurchasedProducts.length})
-            </button>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Click any purchased product below to load its single-product analytics for {customer.name}.
-          </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setProductListTab('purchased')}
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              productListTab === 'purchased'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+            }`}
+          >
+            <Package className="h-3.5 w-3.5" />
+            Purchased Products ({purchasedProducts.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setProductListTab('unpurchased')}
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              productListTab === 'unpurchased'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Not Bought Yet ({unpurchasedProducts.length})
+          </button>
         </div>
 
         {productListTab === 'purchased' ? (
           <DataTable
-            title={`Complete Product Portfolio — ${customer.name}`}
-            subtitle="Every product bought by this customer across their order history. Click a row to analyze that single product."
+            title={`Products Bought by ${customer.name}`}
             data={purchasedProducts}
             columns={purchasedColumns}
             defaultSortKey="spending"
             defaultSortDir="desc"
             initialPageSize={10}
-            searchPlaceholder="Search product name, SKU, or category..."
+            searchPlaceholder="Search product or SKU..."
             searchKeys={['productName', 'sku', 'category']}
             onRowClick={(row) => {
               setSelectedProductIdState(row.productId);
@@ -580,18 +552,17 @@ export default function CustomerDetailView() {
                 ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             emptyTitle="No products purchased yet"
-            emptyDescription="This account has not completed any product purchases yet. Check the Cross-Sell Opportunities tab to pitch starter products."
+            emptyDescription="Switch to Not Bought Yet to view catalog options."
           />
         ) : (
           <DataTable
-            title={`Growth & Cross-Sell Catalog for ${customer.name}`}
-            subtitle="High-demand products this customer has not ordered yet — ranked by market demand score"
+            title={`Unpurchased Products (${unpurchasedProducts.length})`}
             data={unpurchasedProducts}
             columns={unpurchasedColumns}
             defaultSortKey="demandScore"
             defaultSortDir="desc"
             initialPageSize={10}
-            searchPlaceholder="Search unpurchased products..."
+            searchPlaceholder="Search products..."
             searchKeys={['name', 'sku', 'category']}
             onRowClick={(row) => navigate(`/products/${row.id}`)}
           />
@@ -610,21 +581,15 @@ export default function CustomerDetailView() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                    Single Product Analytics
+                    Single Product View
                   </span>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {customer.name} × {activeProduct.sku}
+                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                    {activeProduct.sku}
                   </span>
                 </div>
                 <h3 className="mt-1 truncate text-base font-bold text-slate-900 dark:text-white">
                   {activeProduct.productName}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {activeProduct.category} • Catalog List Price:{' '}
-                  {formatCurrencyExact(activeProduct.catalogUnitPrice, currency)} • First bought{' '}
-                  {formatDate(activeProduct.firstPurchasedDate)} • Last bought{' '}
-                  {formatDate(activeProduct.lastPurchasedDate)}
-                </p>
               </div>
             </div>
 
@@ -654,44 +619,34 @@ export default function CustomerDetailView() {
           </div>
 
           {/* 5 Customer × Single Product KPIs */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <KPICard
-              title="Spend on This Product"
-              value={formatCurrency(activeProduct.spending, currency)}
-              subValue={`Gross ${formatCurrency(activeProduct.grossSpending, currency)}`}
-              badgeText={`${activeProduct.shareOfCustomerSpendPct}% of wallet`}
+              title="Product Spend"
+              value={formatCurrency(activeProduct.spending)}
               icon={DollarSign}
               accentColor="indigo"
             />
             <KPICard
-              title="Total Units Bought"
+              title="Units Bought"
               value={formatNumber(activeProduct.quantity)}
-              subValue={`${formatDecimal(activeProduct.avgQtyPerOrder, 1)} avg units / order`}
-              badgeText="Volume"
               icon={Package}
               accentColor="emerald"
             />
             <KPICard
-              title="Orders with This SKU"
+              title="Orders"
               value={formatNumber(activeProduct.orders)}
-              subValue={`Out of ${customer.lifetimeOrders} total orders`}
-              badgeText="Frequency"
               icon={ShoppingCart}
               accentColor="blue"
             />
             <KPICard
-              title="Avg Net Price Paid"
-              value={formatCurrencyExact(activeProduct.avgPricePaid, currency)}
-              subValue={`List ${formatCurrencyExact(activeProduct.catalogUnitPrice, currency)}`}
-              badgeText={`Disc. ${formatCurrency(activeProduct.discounts, currency)}`}
+              title="Avg Paid Price"
+              value={formatCurrencyExact(activeProduct.avgPricePaid)}
               icon={Tag}
               accentColor="amber"
             />
             <KPICard
-              title="Customer Wallet Share"
+              title="Share %"
               value={`${activeProduct.shareOfCustomerSpendPct}%`}
-              subValue="Share of customer's lifetime spend"
-              badgeText={activeProduct.category}
               icon={Layers}
               accentColor="violet"
             />
@@ -700,8 +655,7 @@ export default function CustomerDetailView() {
           {/* Monthly Trend for THIS Product + Order Lines for THIS Product */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <ChartCard
-              title={`${activeProduct.productName} — Monthly Trend for ${customer.name}`}
-              subtitle="12-month buying pattern for this single product"
+              title="Monthly Trend"
               className="lg:col-span-5"
               actions={
                 <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
@@ -770,8 +724,7 @@ export default function CustomerDetailView() {
 
             <div className="lg:col-span-7">
               <DataTable
-                title={`Order-by-Order History for ${activeProduct.productName}`}
-                subtitle={`${activeProduct.orderLines.length} orders where ${customer.name} purchased this SKU`}
+                title="Product Orders"
                 data={activeProduct.orderLines}
                 columns={singleProductOrderColumns}
                 defaultSortKey="orderDate"
@@ -787,11 +740,7 @@ export default function CustomerDetailView() {
 
       {/* Monthly Ordering Behavior + Category Spend Breakdown */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <ChartCard
-          title="Overall Monthly Ordering Behavior (Last 12 Months)"
-          subtitle="Total monthly spending across all products"
-          className="lg:col-span-7"
-        >
+        <ChartCard title="Monthly Spend" className="lg:col-span-7">
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyBehavior} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
@@ -811,11 +760,7 @@ export default function CustomerDetailView() {
           </div>
         </ChartCard>
 
-        <ChartCard
-          title="Category Spending Affinity"
-          subtitle="How this customer's spend distributes across product categories"
-          className="lg:col-span-5"
-        >
+        <ChartCard title="Category Share" className="lg:col-span-5">
           {categoryAffinity.length === 0 ? (
             <EmptyState title="No category spend" description="No completed orders yet." />
           ) : (
@@ -854,8 +799,7 @@ export default function CustomerDetailView() {
 
       {/* Complete Customer Order History */}
       <DataTable
-        title="Complete Order History"
-        subtitle={`All ${orders.length} historical orders placed by ${customer.name}`}
+        title="All Orders"
         data={orders}
         columns={orderColumns}
         defaultSortKey="orderDate"

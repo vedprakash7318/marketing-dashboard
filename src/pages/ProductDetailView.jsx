@@ -16,7 +16,6 @@ import {
   ArrowLeft,
   DollarSign,
   Package,
-  Percent,
   ShoppingCart,
   Tag,
 } from 'lucide-react';
@@ -61,7 +60,7 @@ export default function ProductDetailView() {
     );
   }
 
-  const { product, trendSeries, granularity, topBuyers, orders } = detail;
+  const { product, trendSeries, topBuyers, orders } = detail;
   const currency = settings.currency;
   const gridColor = isDark ? '#1E293B' : '#E2E8F0';
   const tickColor = isDark ? '#94A3B8' : '#64748B';
@@ -174,44 +173,37 @@ export default function ProductDetailView() {
       </div>
 
       {/* Product KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KPICard
-          title="Product Net Revenue"
-          value={formatCurrency(product.totalRevenue, currency)}
+          title="Product Revenue"
+          value={formatCurrency(product.totalRevenue)}
           growthPct={product.growthPct}
-          comparisonLabel={`vs ${formatCurrency(product.prevRevenue, currency, true)} prev`}
           icon={DollarSign}
           accentColor="indigo"
         />
         <KPICard
-          title="Total Quantity Sold"
+          title="Qty Sold"
           value={formatNumber(product.totalQuantitySold)}
           growthPct={product.quantityGrowthPct}
-          comparisonLabel={`vs ${formatNumber(product.prevQuantitySold)} units prev`}
           icon={Package}
           accentColor="emerald"
         />
         <KPICard
           title="Total Orders"
           value={formatNumber(product.totalOrders)}
-          subValue={`${product.demandCustomers} unique buyers`}
-          badgeText={`${formatNumber(product.unitsDemanded)} demanded`}
           icon={ShoppingCart}
           accentColor="blue"
         />
         <KPICard
           title="Avg Selling Price"
-          value={formatCurrencyExact(product.averageSellingPrice, currency)}
-          subValue={`List ${formatCurrencyExact(product.unitPrice, currency)}`}
-          badgeText={`${product.revenueSharePct}% rev share`}
+          value={formatCurrencyExact(product.averageSellingPrice)}
           icon={Tag}
           accentColor="violet"
         />
         <KPICard
-          title="Demand Score"
+          title="Demand Rating"
           value={`${product.demandScore}/100`}
           growthPct={product.demandGrowthPct}
-          comparisonLabel={`${product.demandVelocityPerWeek} units / week`}
           icon={Activity}
           accentColor="amber"
         />
@@ -220,8 +212,7 @@ export default function ProductDetailView() {
       {/* Revenue & Quantity Trends */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <ChartCard
-          title="Revenue Trend Over Time"
-          subtitle={`Net revenue trajectory (${granularity} view)`}
+          title="Revenue Trend"
           className="lg:col-span-7"
         >
           <div className="h-[280px] w-full">
@@ -257,8 +248,7 @@ export default function ProductDetailView() {
         </ChartCard>
 
         <ChartCard
-          title="Units Sold History"
-          subtitle={`Quantity sold per ${granularity} bucket`}
+          title="Units Sold"
           className="lg:col-span-5"
         >
           <div className="h-[280px] w-full">
@@ -278,8 +268,7 @@ export default function ProductDetailView() {
       {/* Top Buying Customers + Discounts/Refunds Summary */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <ChartCard
-          title="Top Customers Purchasing This Product"
-          subtitle="Click a customer to inspect full account behavior"
+          title="Top Buyers"
           className="lg:col-span-5"
         >
           {topBuyers.length === 0 ? (
@@ -318,13 +307,12 @@ export default function ProductDetailView() {
         </ChartCard>
 
         <ChartCard
-          title="Revenue Quality Breakdown"
-          subtitle="Gross vs Discounts, Refunds, and Net Revenue for this SKU"
+          title="Revenue Split"
           className="lg:col-span-7"
         >
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Gross Sales</p>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Gross</p>
               <p className="mt-1.5 text-lg font-bold tabular-nums text-slate-900 dark:text-white">
                 {formatCurrency(product.grossRevenue, currency)}
               </p>
@@ -342,26 +330,27 @@ export default function ProductDetailView() {
               </p>
             </div>
             <div className="rounded-xl bg-indigo-50/80 p-4 dark:bg-indigo-500/15">
-              <p className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">Net Revenue</p>
+              <p className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">Net</p>
               <p className="mt-1.5 text-lg font-bold tabular-nums text-indigo-900 dark:text-white">
                 {formatCurrency(product.totalRevenue, currency)}
               </p>
             </div>
           </div>
-
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/50 px-3.5 py-2.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300">
-            <Percent className="h-4 w-4 text-indigo-500 shrink-0" />
-            <span>
-              This product contributes <strong>{product.revenueSharePct}%</strong> of total net revenue in the selected reporting window.
-            </span>
+          <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div
+              className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400"
+              style={{ width: `${Math.min(100, product.revenueSharePct * 4)}%` }}
+            />
           </div>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Share of total sales: <strong className="text-slate-900 dark:text-white">{product.revenueSharePct}%</strong>
+          </p>
         </ChartCard>
       </div>
 
       {/* Product Sales Order History */}
       <DataTable
-        title="SKU Sales History"
-        subtitle="All order line items containing this product within the selected date range"
+        title="Orders"
         data={orders}
         columns={orderColumns}
         defaultSortKey="orderDate"

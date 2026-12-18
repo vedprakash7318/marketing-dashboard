@@ -16,13 +16,13 @@ import {
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
-  { to: '/', label: 'Overview Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/sales', label: 'Sales Analytics', icon: TrendingUp },
-  { to: '/products', label: 'Product Analytics', icon: Package },
-  { to: '/customers', label: 'Customer Analytics', icon: Users },
-  { to: '/orders', label: 'Order Analytics', icon: ShoppingCart },
-  { to: '/revenue', label: 'Revenue Analytics', icon: DollarSign },
-  { to: '/demand', label: 'Demand Analysis', icon: Activity },
+  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/sales', label: 'Sales', icon: TrendingUp },
+  { to: '/products', label: 'Products', icon: Package },
+  { to: '/customers', label: 'Customers', icon: Users },
+  { to: '/orders', label: 'Orders', icon: ShoppingCart },
+  { to: '/revenue', label: 'Revenue', icon: DollarSign },
+  { to: '/demand', label: 'Demand', icon: Activity },
   { to: '/reports', label: 'Reports & Export', icon: FileDown },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
@@ -39,16 +39,11 @@ function SidebarContent({ collapsed, onToggleCollapse, onCloseMobile }) {
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                    Tailly BI
-                  </span>
-                  <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
-                    PRO
-                  </span>
-                </div>
-                <p className="truncate text-[10px] font-medium text-slate-400 dark:text-slate-500">
-                  Sales Intelligence
+                <span className="block truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                  DigiCoders
+                </span>
+                <p className="truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  Sales Dashboard
                 </p>
               </div>
             )}
@@ -68,11 +63,6 @@ function SidebarContent({ collapsed, onToggleCollapse, onCloseMobile }) {
 
         {/* Navigation Links */}
         <nav className="space-y-1 p-3" aria-label="Primary Sidebar Navigation">
-          {!collapsed && (
-            <p className="px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Analytics Suite
-            </p>
-          )}
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -110,23 +100,8 @@ function SidebarContent({ collapsed, onToggleCollapse, onCloseMobile }) {
         </nav>
       </div>
 
-      {/* Sidebar Footer / Collapse Control */}
+      {/* Sidebar Collapse Control */}
       <div className="border-t border-slate-200/80 p-3 dark:border-slate-800">
-        {!collapsed && (
-          <div className="mb-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-              <span>Live Analytics Engine</span>
-              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Synced
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-              All KPIs & charts derive from unified order items.
-            </p>
-          </div>
-        )}
-
         <button
           type="button"
           onClick={onToggleCollapse}
@@ -137,7 +112,7 @@ function SidebarContent({ collapsed, onToggleCollapse, onCloseMobile }) {
           ) : (
             <>
               <ChevronLeft className="h-4 w-4" />
-              <span>Collapse Sidebar</span>
+              <span>Collapse</span>
             </>
           )}
         </button>
@@ -154,10 +129,9 @@ export default function Sidebar({
 }) {
   return (
     <>
-      {/* Desktop Fixed Sidebar */}
       <aside
         className={`no-print hidden shrink-0 border-r border-slate-200/85 bg-white transition-all duration-200 lg:block dark:border-slate-800 dark:bg-slate-900 ${
-          collapsed ? 'w-[76px]' : 'w-64'
+          collapsed ? 'w-[76px]' : 'w-60'
         }`}
       >
         <div className="sticky top-0 h-screen overflow-y-auto">
@@ -165,14 +139,13 @@ export default function Sidebar({
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
           <div
             className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <aside className="relative z-10 w-68 max-w-[85vw] border-r border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+          <aside className="relative z-10 w-64 max-w-[85vw] border-r border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <SidebarContent
               collapsed={false}
               onToggleCollapse={onToggleCollapse}

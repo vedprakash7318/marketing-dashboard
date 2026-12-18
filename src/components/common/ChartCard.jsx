@@ -13,9 +13,9 @@ export default function ChartCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, delay }}
-      className={`print-card rounded-2xl border border-slate-200/85 bg-white p-5 shadow-xs transition-colors dark:border-slate-800/90 dark:bg-slate-900/90 ${className}`}
+      className={`print-card rounded-2xl border border-slate-200/85 bg-white p-4 shadow-xs transition-colors dark:border-slate-800/90 dark:bg-slate-900/90 ${className}`}
     >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
         <div>
           <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {title}

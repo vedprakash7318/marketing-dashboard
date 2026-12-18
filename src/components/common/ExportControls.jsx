@@ -2,7 +2,7 @@ import { FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import { exportToCSV, exportToExcel, triggerPrintReport } from '../../services/exportService';
 
 export default function ExportControls({
-  filename = 'tailly-report',
+  filename = 'digicoders-report',
   sheetName = 'Report',
   columns = [],
   rows = [],

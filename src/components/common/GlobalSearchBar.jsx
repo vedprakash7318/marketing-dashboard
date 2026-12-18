@@ -8,7 +8,7 @@ import CustomerAvatar from './CustomerAvatar';
 import ProductThumb from './ProductThumb';
 import StatusBadge from './StatusBadge';
 
-export default function GlobalSearchBar({ placeholder = 'Search customer, company, phone, or SKU... (Ctrl+K)', className = '' }) {
+export default function GlobalSearchBar({ placeholder = 'Search customer or product...', className = '' }) {
   const navigate = useNavigate();
   const { analytics } = useAnalytics();
   const { settings } = useSettings();

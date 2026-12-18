@@ -96,7 +96,7 @@ export default function DataTable({
     }
   };
 
-  const cellPad = settings.compactTables ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
+  const cellPad = settings.compactTables ? 'px-3 py-2' : 'px-3 py-2.5';
 
   return (
     <div className="print-card overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-xs dark:border-slate-800/90 dark:bg-slate-900/90">
@@ -180,7 +180,7 @@ export default function DataTable({
                       <th
                         key={col.key}
                         onClick={() => handleSort(col)}
-                        className={`whitespace-nowrap px-4 py-3 ${alignCls} ${
+                        className={`whitespace-nowrap px-3 py-2.5 ${alignCls} ${
                           col.sortable
                             ? 'cursor-pointer select-none transition hover:text-slate-800 dark:hover:text-slate-200'
                             : ''

@@ -14,7 +14,6 @@ import {
   BadgePercent,
   Banknote,
   DollarSign,
-  Info,
   Package,
   RotateCcw,
   TrendingUp,
@@ -25,7 +24,7 @@ import { useDateFilter } from '../context/FilterContext';
 import { useSettings } from '../context/SettingsContext';
 import { useTheme } from '../context/ThemeContext';
 import { buildTimeSeriesWithComparison } from '../services/analyticsEngine';
-import { formatCurrency, formatCurrencyExact, formatNumber } from '../utils/formatters';
+import { formatCurrency, formatCurrencyExact } from '../utils/formatters';
 import KPICard from '../components/common/KPICard';
 import ChartCard from '../components/common/ChartCard';
 import CustomTooltip from '../components/common/CustomTooltip';
@@ -53,7 +52,6 @@ export default function RevenueAnalytics() {
 
   const revSeries = useMemo(() => getTimeSeries(granularity), [getTimeSeries, granularity]);
 
-  // Dedicated Quarterly & Yearly Multi-Year Overview
   const allTimeWindow = useMemo(() => {
     if (!dataset) return null;
     const maxTs = new Date(dataset.referenceDate).getTime();
@@ -103,7 +101,6 @@ export default function RevenueAnalytics() {
     paymentBreakdown,
   } = analytics;
 
-  const currency = settings.currency;
   const gridColor = isDark ? '#1E293B' : '#E2E8F0';
   const tickColor = isDark ? '#94A3B8' : '#64748B';
 
@@ -118,45 +115,25 @@ export default function RevenueAnalytics() {
     .slice(0, 10)
     .map((c) => ({
       shortName: c.name.length > 20 ? c.name.slice(0, 18) + '…' : c.name,
-      fullLabel: `${c.name} (${c.company})`,
+      fullLabel: `${c.name} (${c.city})`,
       totalSpending: c.totalSpending,
     }));
 
   const reconciliationBars = [
-    { stage: 'Gross Revenue', amount: summary.grossRevenue, fill: '#3B82F6' },
+    { stage: 'Gross', amount: summary.grossRevenue, fill: '#3B82F6' },
     { stage: 'Discounts', amount: -summary.totalDiscounts, fill: '#F59E0B' },
     { stage: 'Refunds', amount: -summary.totalRefunds, fill: '#F43F5E' },
-    { stage: 'Net Revenue', amount: summary.netRevenue, fill: '#10B981' },
+    { stage: 'Net', amount: summary.netRevenue, fill: '#10B981' },
   ];
-
-  const discountRate =
-    summary.grossRevenue > 0 ? (summary.totalDiscounts / summary.grossRevenue) * 100 : 0;
-  const refundRate =
-    summary.grossRevenue > 0 ? (summary.totalRefunds / summary.grossRevenue) * 100 : 0;
 
   return (
     <div className="space-y-6">
-      {/* Revenue Accounting Integrity Notice */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-xs dark:border-sky-500/25 dark:bg-sky-500/10">
-        <div className="flex items-center gap-2.5 text-sky-900 dark:text-sky-200">
-          <Info className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
-          <span>
-            <strong>Revenue Accounting Standard:</strong>{' '}
-            <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px] dark:bg-slate-900/60">
-              Net Revenue = Gross Revenue − Discounts − Refunds
-            </code>
-            . Cancelled orders are excluded; gross/net revenue is never conflated with profit since product COGS is outside this dataset.
-          </span>
-        </div>
-      </div>
-
-      {/* 7 Required Revenue KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      {/* 7 Revenue KPIs */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
         <KPICard
-          title="Total Gross Revenue"
-          value={formatCurrency(summary.grossRevenue, currency)}
+          title="Gross Revenue"
+          value={formatCurrency(summary.grossRevenue)}
           growthPct={summary.grossRevenueGrowthPct}
-          comparisonLabel={`vs ${formatCurrency(summary.previous.grossRevenue, currency, true)} prev`}
           icon={Banknote}
           accentColor="blue"
           sparklineData={sparkSeries}
@@ -164,60 +141,49 @@ export default function RevenueAnalytics() {
         />
         <KPICard
           title="Net Revenue"
-          value={formatCurrency(summary.netRevenue, currency)}
+          value={formatCurrency(summary.netRevenue)}
           growthPct={summary.revenueGrowthPct}
-          comparisonLabel={`vs ${formatCurrency(summary.previous.netRevenue, currency, true)} prev`}
           icon={DollarSign}
           accentColor="emerald"
           sparklineData={sparkSeries}
           sparklineKey="netRevenue"
         />
         <KPICard
-          title="Total Discounts"
-          value={formatCurrency(summary.totalDiscounts, currency)}
-          subValue={`${discountRate.toFixed(1)}% of gross`}
-          badgeText="Promotions"
+          title="Discounts"
+          value={formatCurrency(summary.totalDiscounts)}
           icon={BadgePercent}
           accentColor="amber"
         />
         <KPICard
-          title="Refund Amount"
-          value={formatCurrency(summary.totalRefunds, currency)}
-          subValue={`${refundRate.toFixed(1)}% refund rate`}
-          badgeText={`${summary.refundedOrders} full refunds`}
+          title="Refunds"
+          value={formatCurrency(summary.totalRefunds)}
           icon={RotateCcw}
           accentColor="rose"
         />
         <KPICard
-          title="Average Order Value"
-          value={formatCurrency(summary.averageOrderValue, currency)}
+          title="Avg Order Value"
+          value={formatCurrency(summary.averageOrderValue)}
           growthPct={summary.aovGrowthPct}
-          comparisonLabel={`vs ${formatCurrency(summary.previous.averageOrderValue, currency)} prev`}
           icon={TrendingUp}
           accentColor="indigo"
         />
         <KPICard
-          title="Revenue / Product"
-          value={formatCurrency(summary.revenuePerProduct, currency)}
-          subValue={`Catalog avg ${formatCurrency(summary.revenuePerProductCatalog, currency)}`}
-          badgeText="Per active SKU"
+          title="Rev / Product"
+          value={formatCurrency(summary.revenuePerProduct)}
           icon={Package}
           accentColor="violet"
         />
         <KPICard
-          title="Revenue / Customer"
-          value={formatCurrency(summary.revenuePerCustomer, currency)}
-          subValue={`${formatNumber(summary.orderingCustomersCount)} buying accounts`}
-          badgeText="Per active buyer"
+          title="Rev / Customer"
+          value={formatCurrency(summary.revenuePerCustomer)}
           icon={Users}
           accentColor="sky"
         />
       </div>
 
-      {/* Multi-Granularity Revenue Chart (Daily, Weekly, Monthly, Quarterly, Yearly) */}
+      {/* Multi-Granularity Revenue Chart */}
       <ChartCard
-        title="Revenue Trend & Growth Comparison"
-        subtitle={`Inspect Daily, Weekly, Monthly, Quarterly, and Yearly revenue performance`}
+        title="Revenue Trend"
         actions={
           <div className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700/80 dark:bg-slate-800/70">
             {GRANULARITIES.map((g) => (
@@ -240,17 +206,13 @@ export default function RevenueAnalytics() {
         <RevenueChart
           data={revSeries.series}
           showComparison={showComparison}
-          height={325}
+          height={315}
         />
       </ChartCard>
 
-      {/* Gross vs Net Reconciliation + Quarterly + Yearly Charts */}
+      {/* Gross-to-Net Bridge + Quarterly + Yearly */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <ChartCard
-          title="Gross-to-Net Revenue Bridge"
-          subtitle="Clear separation of Gross Revenue, Discounts, Refunds & Net Revenue"
-          className="lg:col-span-4"
-        >
+        <ChartCard title="Gross vs Net Breakdown" className="lg:col-span-4">
           <div className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={reconciliationBars} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
@@ -261,10 +223,10 @@ export default function RevenueAnalytics() {
                   axisLine={false}
                   tickLine={false}
                   width={60}
-                  tickFormatter={(v) => formatCurrency(v, currency, true)}
+                  tickFormatter={(v) => formatCurrency(v, 'INR', true)}
                 />
                 <Tooltip content={<CustomTooltip valueType="currency" />} />
-                <Bar dataKey="amount" name="Amount" radius={[6, 6, 0, 0]} maxBarSize={46}>
+                <Bar dataKey="amount" name="Amount" radius={[6, 6, 0, 0]} maxBarSize={44}>
                   {reconciliationBars.map((entry) => (
                     <Cell key={entry.stage} fill={entry.fill} />
                   ))}
@@ -272,38 +234,22 @@ export default function RevenueAnalytics() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-            <div className="flex justify-between">
-              <span className="text-slate-500 dark:text-slate-400">Gross Revenue</span>
-              <span className="font-semibold tabular-nums">{formatCurrencyExact(summary.grossRevenue, currency)}</span>
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+            <div>
+              <span className="text-slate-500">Gross:</span>{' '}
+              <strong className="tabular-nums">{formatCurrencyExact(summary.grossRevenue)}</strong>
             </div>
-            <div className="flex justify-between">
-              <span className="text-amber-600 dark:text-amber-400">Less Discounts</span>
-              <span className="font-semibold tabular-nums text-amber-600 dark:text-amber-400">
-                -{formatCurrencyExact(summary.totalDiscounts, currency)}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-rose-600 dark:text-rose-400">Less Refunds</span>
-              <span className="font-semibold tabular-nums text-rose-600 dark:text-rose-400">
-                -{formatCurrencyExact(summary.totalRefunds, currency)}
-              </span>
-            </div>
-            <div className="flex justify-between border-t border-slate-100 pt-1.5 font-bold text-slate-900 dark:border-slate-800 dark:text-white">
-              <span>Recognized Net Revenue</span>
-              <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
-                {formatCurrencyExact(summary.netRevenue, currency)}
-              </span>
+            <div className="text-right">
+              <span className="text-emerald-600 dark:text-emerald-400">Net:</span>{' '}
+              <strong className="tabular-nums text-emerald-600 dark:text-emerald-400">
+                {formatCurrencyExact(summary.netRevenue)}
+              </strong>
             </div>
           </div>
         </ChartCard>
 
-        <ChartCard
-          title="Quarterly Revenue Performance"
-          subtitle="Gross vs Net Revenue across historical quarters"
-          className="lg:col-span-5"
-        >
-          <div className="h-[310px] w-full">
+        <ChartCard title="Quarterly Revenue" className="lg:col-span-5">
+          <div className="h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={quarterlySeries} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
@@ -313,23 +259,19 @@ export default function RevenueAnalytics() {
                   axisLine={false}
                   tickLine={false}
                   width={58}
-                  tickFormatter={(v) => formatCurrency(v, currency, true)}
+                  tickFormatter={(v) => formatCurrency(v, 'INR', true)}
                 />
                 <Tooltip content={<CustomTooltip valueType="currency" />} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} iconType="circle" iconSize={8} />
-                <Bar dataKey="grossRevenue" name="Gross Revenue" fill="#93C5FD" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="netRevenue" name="Net Revenue" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="grossRevenue" name="Gross" fill="#93C5FD" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="netRevenue" name="Net" fill="#4F46E5" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
-        <ChartCard
-          title="Yearly Revenue Growth"
-          subtitle="Multi-year gross vs net revenue"
-          className="lg:col-span-3"
-        >
-          <div className="h-[310px] w-full">
+        <ChartCard title="Yearly Revenue" className="lg:col-span-3">
+          <div className="h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={yearlySeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
@@ -339,7 +281,7 @@ export default function RevenueAnalytics() {
                   axisLine={false}
                   tickLine={false}
                   width={56}
-                  tickFormatter={(v) => formatCurrency(v, currency, true)}
+                  tickFormatter={(v) => formatCurrency(v, 'INR', true)}
                 />
                 <Tooltip content={<CustomTooltip valueType="currency" />} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} iconType="circle" iconSize={8} />
@@ -351,27 +293,21 @@ export default function RevenueAnalytics() {
         </ChartCard>
       </div>
 
-      {/* Product-wise Revenue + Customer-wise Revenue */}
+      {/* Product & Customer Revenue */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <ChartCard
-          title="Product-wise Revenue (Top 10)"
-          subtitle="Net revenue generated per product SKU"
-        >
+        <ChartCard title="Top 10 Products by Revenue">
           <ProductPerformanceChart
             products={topRevenueProducts}
             metric="totalRevenue"
             metricLabel="Net Revenue"
             valueType="currency"
             barColor="#4F46E5"
-            height={320}
+            height={310}
           />
         </ChartCard>
 
-        <ChartCard
-          title="Customer-wise Revenue (Top 10)"
-          subtitle="Net spending contribution by top accounts"
-        >
-          <div className="h-[320px] w-full">
+        <ChartCard title="Top 10 Customers by Revenue">
+          <div className="h-[310px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={topRevenueCustomers}
@@ -384,12 +320,13 @@ export default function RevenueAnalytics() {
                   tick={{ fill: tickColor, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(v) => formatCurrency(v, currency, true)}
+                  tickFormatter={(v) => formatCurrency(v, 'INR', true)}
                 />
                 <YAxis
                   type="category"
                   dataKey="shortName"
-                  width={140}
+                  width={138}
+                  interval={0}
                   tick={{ fill: tickColor, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
@@ -402,21 +339,13 @@ export default function RevenueAnalytics() {
         </ChartCard>
       </div>
 
-      {/* Revenue Distribution by Category & Payment Method */}
+      {/* Distribution */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <ChartCard
-          title="Revenue Distribution by Category"
-          subtitle="Net revenue share across product lines"
-          className="lg:col-span-6"
-        >
+        <ChartCard title="Category Distribution" className="lg:col-span-6">
           <CategoryDistributionPie data={categoryBreakdown} dataKey="revenue" />
         </ChartCard>
 
-        <ChartCard
-          title="Revenue Distribution by Payment Method"
-          subtitle="Settlement mix across completed orders"
-          className="lg:col-span-6"
-        >
+        <ChartCard title="Payment Methods" className="lg:col-span-6">
           <div className="space-y-3.5">
             {paymentBreakdown.map((pm) => {
               const pct = summary.netRevenue > 0 ? (pm.revenue / summary.netRevenue) * 100 : 0;
@@ -428,9 +357,9 @@ export default function RevenueAnalytics() {
                     </span>
                     <span className="tabular-nums text-slate-600 dark:text-slate-300">
                       <strong className="text-slate-900 dark:text-white">
-                        {formatCurrencyExact(pm.revenue, currency)}
+                        {formatCurrency(pm.revenue, 'INR', true)}
                       </strong>{' '}
-                      • {pct.toFixed(1)}% ({pm.orders} orders)
+                      ({pct.toFixed(0)}%)
                     </span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">

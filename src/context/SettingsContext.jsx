@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import analyticsService from '../services/analyticsService';
 import apiClient from '../services/apiClient';
 
-const STORAGE_KEY = 'tailly_bi_settings_v2';
+const STORAGE_KEY = 'digicoders_sales_settings_v1';
 
 export const DEFAULT_SETTINGS = {
   inactivityDays: 90,
@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS = {
   defaultDatePreset: 'last_30_days',
   dataSourceMode: 'mock',
   apiBaseUrl: '/api/v1',
-  companyName: 'Tailly India Enterprise',
+  companyName: 'DigiCoders Technologies',
 };
 
 const SettingsContext = createContext(null);

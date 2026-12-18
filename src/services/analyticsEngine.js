@@ -609,7 +609,6 @@ export function computeDashboardAnalytics(db, dateWindow, settings) {
   const includePending = Boolean(settings.includePendingRevenue);
   const inactivityDays = Number(settings.inactivityDays || 90);
   const recentWarningDays = Number(settings.recentWarningDays || 45);
-  const currency = settings.currency || 'INR';
 
   const currentOrders = filterOrdersByRange(db.orders, dateWindow.start, dateWindow.end);
   const previousOrders = filterOrdersByRange(db.orders, dateWindow.prevStart, dateWindow.prevEnd);
@@ -738,22 +737,13 @@ export function computeDashboardAnalytics(db, dateWindow, settings) {
     orders: 0,
     revenue: 0,
   }));
-  const isINR = currency === 'INR';
-  const valueRanges = isINR
-    ? [
-        { label: '< ₹5K', min: 0, max: 5000, orders: 0, revenue: 0 },
-        { label: '₹5K–₹15K', min: 5000, max: 15000, orders: 0, revenue: 0 },
-        { label: '₹15K–₹40K', min: 15000, max: 40000, orders: 0, revenue: 0 },
-        { label: '₹40K–₹1L', min: 40000, max: 100000, orders: 0, revenue: 0 },
-        { label: '₹1L+', min: 100000, max: Infinity, orders: 0, revenue: 0 },
-      ]
-    : [
-        { label: '< $150', min: 0, max: 150, orders: 0, revenue: 0 },
-        { label: '$150–$499', min: 150, max: 500, orders: 0, revenue: 0 },
-        { label: '$500–$1,499', min: 500, max: 1500, orders: 0, revenue: 0 },
-        { label: '$1,500–$3,999', min: 1500, max: 4000, orders: 0, revenue: 0 },
-        { label: '$4,000+', min: 4000, max: Infinity, orders: 0, revenue: 0 },
-      ];
+  const valueRanges = [
+    { label: '< ₹5K', min: 0, max: 5000, orders: 0, revenue: 0 },
+    { label: '₹5K–₹15K', min: 5000, max: 15000, orders: 0, revenue: 0 },
+    { label: '₹15K–₹40K', min: 15000, max: 40000, orders: 0, revenue: 0 },
+    { label: '₹40K–₹1L', min: 40000, max: 100000, orders: 0, revenue: 0 },
+    { label: '₹1L+', min: 100000, max: Infinity, orders: 0, revenue: 0 },
+  ];
 
   for (const o of currentOrders) {
     const d = new Date(o.orderDate);

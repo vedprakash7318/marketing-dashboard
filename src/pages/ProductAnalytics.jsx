@@ -14,13 +14,9 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  AlertTriangle,
-  ArrowDownRight,
-  ArrowUpRight,
   Award,
   Flame,
   Package,
-  PackageX,
   TrendingUp,
 } from 'lucide-react';
 import { useAnalytics } from '../context/AnalyticsContext';
@@ -171,7 +167,7 @@ export default function ProductAnalytics() {
     .sort((a, b) => Math.abs(b.growthPct) - Math.abs(a.growthPct))
     .slice(0, 10)
     .map((p) => ({
-      name: p.name.length > 18 ? p.name.slice(0, 16) + '…' : p.name,
+      name: p.name.length > 17 ? p.name.slice(0, 15) + '…' : p.name,
       fullLabel: p.name,
       growthPct: p.growthPct,
     }));
@@ -255,19 +251,17 @@ export default function ProductAnalytics() {
         const pos = row.growthPct > 0;
         const neg = row.growthPct < 0;
         return (
-          <span
-            className={`inline-flex items-center gap-0.5 font-semibold tabular-nums ${
-              pos
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : neg
-                  ? 'text-rose-600 dark:text-rose-400'
-                  : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            {pos && <ArrowUpRight className="h-3.5 w-3.5" />}
-            {neg && <ArrowDownRight className="h-3.5 w-3.5" />}
-            {formatPercent(row.growthPct)}
-          </span>
+            <span
+              className={`font-semibold tabular-nums ${
+                pos
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : neg
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {formatPercent(row.growthPct)}
+            </span>
         );
       },
     },
@@ -280,47 +274,39 @@ export default function ProductAnalytics() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPICard
-          title="Catalog Size & Active SKUs"
-          value={`${products.length} Products`}
-          subValue={`${products.length - neverSoldProducts.length} sold in active window`}
-          badgeText={`${neverSoldEver.length} never sold ever`}
+          title="Total Products"
+          value={`${products.length}`}
+          subValue={`${products.length - neverSoldProducts.length} active • ${neverSoldEver.length} never sold`}
           icon={Package}
           accentColor="indigo"
         />
         <KPICard
-          title="Best Selling (Units)"
-          value={bestSeller ? `${formatNumber(bestSeller.totalQuantitySold)} units` : '0 units'}
+          title="Top Selling (Qty)"
+          value={bestSeller ? `${formatNumber(bestSeller.totalQuantitySold)} units` : '0'}
           subValue={bestSeller?.name || 'No sales'}
           growthPct={bestSeller?.quantityGrowthPct}
-          comparisonLabel={bestSeller ? `${bestSeller.totalOrders} orders` : undefined}
           icon={Award}
           accentColor="emerald"
           onClick={bestSeller ? () => navigate(`/products/${bestSeller.id}`) : undefined}
         />
         <KPICard
-          title="Highest Revenue Product"
-          value={highestRevenue ? formatCurrency(highestRevenue.totalRevenue, currency) : '$0'}
+          title="Top Revenue SKU"
+          value={highestRevenue ? formatCurrency(highestRevenue.totalRevenue) : '₹0'}
           subValue={highestRevenue?.name || 'No revenue'}
           growthPct={highestRevenue?.growthPct}
-          comparisonLabel={highestRevenue ? `ASP ${formatCurrency(highestRevenue.averageSellingPrice, currency)}` : undefined}
           icon={TrendingUp}
           accentColor="blue"
           onClick={highestRevenue ? () => navigate(`/products/${highestRevenue.id}`) : undefined}
         />
         <KPICard
-          title="Highest Demand Index"
+          title="Top Demand SKU"
           value={highestDemandProduct ? `${highestDemandProduct.demandScore}/100` : '0/100'}
           subValue={highestDemandProduct?.name || 'No demand'}
           growthPct={highestDemandProduct?.demandGrowthPct}
-          comparisonLabel={
-            highestDemandProduct
-              ? `${highestDemandProduct.unitsDemanded} units across ${highestDemandProduct.demandOrderFrequency} orders`
-              : undefined
-          }
           icon={Flame}
           accentColor="amber"
           onClick={
@@ -331,8 +317,7 @@ export default function ProductAnalytics() {
 
       {/* Interactive Product Ranking Explorer */}
       <ChartCard
-        title="Product Rankings & Segmentation"
-        subtitle="Inspect top sellers, bottom sellers, highest revenue, demand leaders, and zero-sale SKUs"
+        title="Product Rankings"
         actions={
           <div className="flex flex-wrap gap-1.5">
             {RANKING_TABS.map((tab) => (
@@ -387,7 +372,7 @@ export default function ProductAnalytics() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <ProductPerformanceChart
                 products={rankingList}
@@ -395,18 +380,18 @@ export default function ProductAnalytics() {
                 metricLabel={chartMetricConfig.label}
                 valueType={chartMetricConfig.type}
                 barColor={chartMetricConfig.color}
-                height={330}
+                height={Math.max(240, rankingList.length * 40)}
               />
             </div>
-            <div className="space-y-2 lg:col-span-5">
+            <div className="space-y-1.5 lg:col-span-5">
               {rankingList.map((p, idx) => (
                 <div
                   key={p.id}
                   onClick={() => navigate(`/products/${p.id}`)}
-                  className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-100 p-2.5 transition hover:border-indigo-200 hover:bg-indigo-50/30 dark:border-slate-800 dark:hover:border-indigo-500/30 dark:hover:bg-indigo-500/10"
+                  className="flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-slate-100 px-2.5 py-2 transition hover:border-indigo-200 hover:bg-indigo-50/30 dark:border-slate-800 dark:hover:border-indigo-500/30 dark:hover:bg-indigo-500/10"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-5 text-center text-xs font-bold tabular-nums text-slate-400">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 text-center text-[11px] font-bold tabular-nums text-slate-400">
                       #{idx + 1}
                     </span>
                     <ProductThumb product={p} size="sm" />
@@ -414,8 +399,8 @@ export default function ProductAnalytics() {
                       <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                         {p.name}
                       </p>
-                      <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                        {p.sku} • {p.totalOrders} orders • Demand {p.demandScore}/100
+                      <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                        {p.totalOrders} orders • Demand {p.demandScore}/100
                       </p>
                     </div>
                   </div>
@@ -423,7 +408,7 @@ export default function ProductAnalytics() {
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
                       {formatCurrency(p.totalRevenue, currency)}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
                       {formatNumber(p.totalQuantitySold)} sold
                     </p>
                   </div>
@@ -435,10 +420,9 @@ export default function ProductAnalytics() {
       </ChartCard>
 
       {/* Product Performance Over Time & Growth Comparison */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <ChartCard
-          title="Top 5 Products — Performance Over Time"
-          subtitle="Net revenue trajectory for the top 5 revenue-generating products"
+          title="Top 5 Products Trend"
           className="xl:col-span-7"
         >
           <div className="h-[300px] w-full">
@@ -472,8 +456,7 @@ export default function ProductAnalytics() {
         </ChartCard>
 
         <ChartCard
-          title="Product Growth Comparison (%)"
-          subtitle="Revenue growth vs equivalent prior period (top movers)"
+          title="Growth Comparison (%)"
           className="xl:col-span-5"
         >
           <div className="h-[300px] w-full">
@@ -494,7 +477,8 @@ export default function ProductAnalytics() {
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={130}
+                  width={136}
+                  interval={0}
                   tick={{ fill: tickColor, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
@@ -511,39 +495,14 @@ export default function ProductAnalytics() {
         </ChartCard>
       </div>
 
-      {/* Zero Orders / Never Sold Alert Strip */}
-      {neverSoldProducts.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-xs dark:border-amber-500/30 dark:bg-amber-500/10">
-          <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-200">
-            {neverSoldEver.length > 0 ? (
-              <PackageX className="h-4 w-4 shrink-0" />
-            ) : (
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-            )}
-            <span>
-              <strong>{neverSoldProducts.length} products</strong> recorded zero sales in this date window
-              ({neverSoldEver.length} never sold across all history). Click any row below to inspect details.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('Never Sold')}
-            className="font-semibold text-amber-900 underline hover:no-underline dark:text-amber-200"
-          >
-            Filter Never Sold
-          </button>
-        </div>
-      )}
-
       {/* Full Product Performance Table */}
       <DataTable
-        title="Product Performance Matrix"
-        subtitle="Click any product row to open complete SKU analytics, revenue trends & order history"
+        title="All Products"
         data={tableData}
         columns={productColumns}
         defaultSortKey="totalRevenue"
         defaultSortDir="desc"
-        searchPlaceholder="Search product name or SKU..."
+        searchPlaceholder="Search product or SKU..."
         searchKeys={['name', 'sku', 'category', 'performanceStatus']}
         onRowClick={(row) => navigate(`/products/${row.id}`)}
         onResetEmpty={() => {
