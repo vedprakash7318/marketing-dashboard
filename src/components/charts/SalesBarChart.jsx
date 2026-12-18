@@ -30,7 +30,7 @@ export function OrdersStatusBarChart({ data = [], height = 300 }) {
             tick={{ fill: tickColor, fontSize: 11 }}
             axisLine={false}
             tickLine={false}
-            minTickGap={18}
+            minTickGap={24}
           />
           <YAxis
             tick={{ fill: tickColor, fontSize: 11 }}
@@ -88,7 +88,7 @@ export default function SalesBarChart({ data = [], height = 300, mode = 'revenue
             tick={{ fill: tickColor, fontSize: 11 }}
             axisLine={false}
             tickLine={false}
-            minTickGap={18}
+            minTickGap={24}
           />
           <YAxis
             yAxisId="left"

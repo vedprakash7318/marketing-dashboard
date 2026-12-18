@@ -20,8 +20,8 @@ export function CategoryDistributionPie({ data = [], dataKey = 'revenue' }) {
   const total = data.reduce((s, d) => s + Number(d[dataKey] || 0), 0);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="h-[175px] w-full">
+    <div className="flex flex-col gap-2.5">
+      <div className="h-[160px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -30,8 +30,8 @@ export function CategoryDistributionPie({ data = [], dataKey = 'revenue' }) {
               nameKey="category"
               cx="50%"
               cy="50%"
-              innerRadius={48}
-              outerRadius={72}
+              innerRadius={45}
+              outerRadius={68}
               paddingAngle={2.5}
             >
               {data.map((_, idx) => (
@@ -49,7 +49,7 @@ export function CategoryDistributionPie({ data = [], dataKey = 'revenue' }) {
         </ResponsiveContainer>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {data.map((entry, idx) => {
           const val = Number(entry[dataKey] || 0);
           const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';

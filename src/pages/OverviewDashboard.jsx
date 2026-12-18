@@ -231,7 +231,7 @@ export default function OverviewDashboard() {
       {/* Sales Performance */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <ChartCard title="Revenue vs Orders">
-          <SalesBarChart data={revSeriesResult.series} height={285} />
+          <SalesBarChart data={revSeriesResult.series} height={335} />
         </ChartCard>
 
         <ChartCard title="Category Share">
