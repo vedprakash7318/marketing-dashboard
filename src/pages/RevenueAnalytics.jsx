@@ -129,7 +129,7 @@ export default function RevenueAnalytics() {
   return (
     <div className="space-y-6">
       {/* 7 Revenue KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard
           title="Gross Revenue"
           value={formatCurrency(summary.grossRevenue)}

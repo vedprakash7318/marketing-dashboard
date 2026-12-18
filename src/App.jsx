@@ -14,7 +14,6 @@ import OrderAnalytics from './pages/OrderAnalytics';
 import RevenueAnalytics from './pages/RevenueAnalytics';
 import DemandAnalysis from './pages/DemandAnalysis';
 import ReportsExport from './pages/ReportsExport';
-import SettingsPage from './pages/SettingsPage';
 
 export default function App() {
   return (
@@ -35,7 +34,6 @@ export default function App() {
                   <Route path="/revenue" element={<RevenueAnalytics />} />
                   <Route path="/demand" element={<DemandAnalysis />} />
                   <Route path="/reports" element={<ReportsExport />} />
-                  <Route path="/settings" element={<SettingsPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </DashboardLayout>

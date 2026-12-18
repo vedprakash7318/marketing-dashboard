@@ -8,7 +8,6 @@ import {
   FileDown,
   LayoutDashboard,
   Package,
-  Settings,
   ShoppingCart,
   TrendingUp,
   Users,
@@ -24,7 +23,6 @@ export const NAV_ITEMS = [
   { to: '/revenue', label: 'Revenue', icon: DollarSign },
   { to: '/demand', label: 'Demand', icon: Activity },
   { to: '/reports', label: 'Reports & Export', icon: FileDown },
-  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 function SidebarContent({ collapsed, onToggleCollapse, onCloseMobile }) {

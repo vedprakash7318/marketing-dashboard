@@ -1,5 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, Moon, RefreshCw, Settings, Sun } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Menu, Moon, RefreshCw, Sun } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAnalytics } from '../../context/AnalyticsContext';
 import DateRangeFilter from '../common/DateRangeFilter';
@@ -71,15 +71,6 @@ export default function Header({ onOpenMobileMenu }) {
               </>
             )}
           </button>
-
-          <Link
-            to="/settings"
-            title="Settings"
-            className="hidden sm:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-slate-800"
-            aria-label="Settings"
-          >
-            <Settings className="h-4 w-4" />
-          </Link>
         </div>
       </div>
 
