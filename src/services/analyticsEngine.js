@@ -2,10 +2,9 @@ import {
   buildTimeBuckets,
   getBucketKeyForDate,
   getRecommendedGranularity,
-  startOfDay,
   endOfDay,
-} from '../utils/dateUtils';
-import { calcGrowthPct } from '../utils/formatters';
+} from '../utils/dateUtils.js';
+import { calcGrowthPct } from '../utils/formatters.js';
 
 function round2(n) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -610,6 +609,7 @@ export function computeDashboardAnalytics(db, dateWindow, settings) {
   const includePending = Boolean(settings.includePendingRevenue);
   const inactivityDays = Number(settings.inactivityDays || 90);
   const recentWarningDays = Number(settings.recentWarningDays || 45);
+  const currency = settings.currency || 'INR';
 
   const currentOrders = filterOrdersByRange(db.orders, dateWindow.start, dateWindow.end);
   const previousOrders = filterOrdersByRange(db.orders, dateWindow.prevStart, dateWindow.prevEnd);
@@ -738,13 +738,22 @@ export function computeDashboardAnalytics(db, dateWindow, settings) {
     orders: 0,
     revenue: 0,
   }));
-  const valueRanges = [
-    { label: '< $150', min: 0, max: 150, orders: 0, revenue: 0 },
-    { label: '$150–$499', min: 150, max: 500, orders: 0, revenue: 0 },
-    { label: '$500–$1,499', min: 500, max: 1500, orders: 0, revenue: 0 },
-    { label: '$1,500–$3,999', min: 1500, max: 4000, orders: 0, revenue: 0 },
-    { label: '$4,000+', min: 4000, max: Infinity, orders: 0, revenue: 0 },
-  ];
+  const isINR = currency === 'INR';
+  const valueRanges = isINR
+    ? [
+        { label: '< ₹5K', min: 0, max: 5000, orders: 0, revenue: 0 },
+        { label: '₹5K–₹15K', min: 5000, max: 15000, orders: 0, revenue: 0 },
+        { label: '₹15K–₹40K', min: 15000, max: 40000, orders: 0, revenue: 0 },
+        { label: '₹40K–₹1L', min: 40000, max: 100000, orders: 0, revenue: 0 },
+        { label: '₹1L+', min: 100000, max: Infinity, orders: 0, revenue: 0 },
+      ]
+    : [
+        { label: '< $150', min: 0, max: 150, orders: 0, revenue: 0 },
+        { label: '$150–$499', min: 150, max: 500, orders: 0, revenue: 0 },
+        { label: '$500–$1,499', min: 500, max: 1500, orders: 0, revenue: 0 },
+        { label: '$1,500–$3,999', min: 1500, max: 4000, orders: 0, revenue: 0 },
+        { label: '$4,000+', min: 4000, max: Infinity, orders: 0, revenue: 0 },
+      ];
 
   for (const o of currentOrders) {
     const d = new Date(o.orderDate);
@@ -770,6 +779,44 @@ export function computeDashboardAnalytics(db, dateWindow, settings) {
   // Revenue KPIs per product & per customer
   const activeSellingProductsCount = enrichedProducts.filter((p) => p.totalRevenue > 0).length || 1;
   const orderingCustomersCount = currentSummary.orderingCustomersCount || 1;
+
+  // Company Growth Perspectives (Retention, Concentration Risk, Win-back & Leakage)
+  const buyersWithOrders = customerMetrics.filter((c) => c.lifetimeOrders >= 1);
+  const repeatBuyers = buyersWithOrders.filter((c) => c.lifetimeOrders >= 2);
+  const repeatPurchaseRate =
+    buyersWithOrders.length > 0 ? round2((repeatBuyers.length / buyersWithOrders.length) * 100) : 0;
+
+  const top10CustomersRev = [...customerMetrics]
+    .sort((a, b) => b.totalSpending - a.totalSpending)
+    .slice(0, 10)
+    .reduce((s, c) => s + c.totalSpending, 0);
+  const top10ConcentrationPct =
+    currentSummary.netRevenue > 0 ? round2((top10CustomersRev / currentSummary.netRevenue) * 100) : 0;
+
+  const top5ProductsRev = [...enrichedProducts]
+    .sort((a, b) => b.totalRevenue - a.totalRevenue)
+    .slice(0, 5)
+    .reduce((s, p) => s + p.totalRevenue, 0);
+  const top5ProductSharePct =
+    currentSummary.netRevenue > 0 ? round2((top5ProductsRev / currentSummary.netRevenue) * 100) : 0;
+
+  const inactiveCustomersList = customerMetrics.filter((c) => c.isInactive);
+  const winBackHistoricalValue = round2(
+    inactiveCustomersList.reduce((s, c) => s + c.lifetimeSpending, 0)
+  );
+
+  const cancelledLostGross = round2(
+    currentOrders
+      .filter((o) => o.status === 'Cancelled')
+      .reduce((s, o) => s + o.grossAmount, 0)
+  );
+
+  const surgingProductsCount = enrichedProducts.filter(
+    (p) => p.demandTrend === 'Surging' || p.demandTrend === 'Rising'
+  ).length;
+  const decliningProductsCount = enrichedProducts.filter(
+    (p) => p.demandTrend === 'Declining' || p.demandTrend === 'Cooling'
+  ).length;
 
   return {
     referenceDate,
@@ -802,6 +849,22 @@ export function computeDashboardAnalytics(db, dateWindow, settings) {
       revenuePerCustomer: round2(currentSummary.netRevenue / orderingCustomersCount),
       bestSellingProduct,
       highestRevenueProduct,
+    },
+    growthMetrics: {
+      repeatPurchaseRate,
+      repeatBuyersCount: repeatBuyers.length,
+      buyersWithOrdersCount: buyersWithOrders.length,
+      top10ConcentrationPct,
+      top5ProductSharePct,
+      winBackHistoricalValue,
+      inactiveCustomersCount: inactiveCustomersList.length,
+      cancelledLostGross,
+      discountRatePct:
+        currentSummary.grossRevenue > 0
+          ? round2((currentSummary.totalDiscounts / currentSummary.grossRevenue) * 100)
+          : 0,
+      surgingProductsCount,
+      decliningProductsCount,
     },
     sparkSeries,
     products: enrichedProducts,
@@ -955,6 +1018,7 @@ export function computeCustomerDetailAnalytics(db, customerId, dateWindow, setti
   }
 
   const allCustomerOrders = db.orders.filter((o) => o.customerId === customerId);
+  const productCatalogMap = new Map(db.products.map((p) => [p.id, p]));
 
   // Monthly ordering behavior over last 12 months up to referenceDate
   const twelveMonthsAgo = new Date(referenceDate.getFullYear(), referenceDate.getMonth() - 11, 1);
@@ -964,6 +1028,8 @@ export function computeCustomerDetailAnalytics(db, customerId, dateWindow, setti
   );
 
   const purchasedProductsMap = new Map();
+  const categorySpendMap = new Map();
+
   for (const o of allCustomerOrders) {
     const mKey = getBucketKeyForDate(o.orderDate, 'monthly');
     const slot = monthAcc.get(mKey);
@@ -974,22 +1040,135 @@ export function computeCustomerDetailAnalytics(db, customerId, dateWindow, setti
     }
 
     if (o.status === 'Cancelled') continue;
+    const orderTs = new Date(o.orderDate);
+
     for (const item of o.items) {
+      const catProduct = productCatalogMap.get(item.productId);
       const pEntry = purchasedProductsMap.get(item.productId) || {
         productId: item.productId,
         sku: item.sku,
         productName: item.productName,
         category: item.category,
+        icon: catProduct?.icon || 'layers',
+        palette: catProduct?.palette || ['#4F46E5', '#2563EB'],
+        catalogUnitPrice: catProduct?.unitPrice || item.unitPrice,
         orders: 0,
         quantity: 0,
+        grossSpending: 0,
+        discounts: 0,
+        refunds: 0,
         spending: 0,
+        firstPurchasedDate: null,
+        lastPurchasedDate: null,
+        monthlyAcc: new Map(monthBuckets.map((b) => [b.key, { spending: 0, quantity: 0, orders: 0 }])),
+        orderLines: [],
       };
+
       pEntry.orders += 1;
-      if (isFulfilledUnitsOrder(o, includePending)) pEntry.quantity += item.quantity;
-      if (isRevenueOrder(o, includePending)) pEntry.spending = round2(pEntry.spending + item.netAmount);
+      if (!pEntry.firstPurchasedDate || orderTs < pEntry.firstPurchasedDate) {
+        pEntry.firstPurchasedDate = orderTs;
+      }
+      if (!pEntry.lastPurchasedDate || orderTs > pEntry.lastPurchasedDate) {
+        pEntry.lastPurchasedDate = orderTs;
+      }
+
+      if (isFulfilledUnitsOrder(o, includePending)) {
+        pEntry.quantity += item.quantity;
+      }
+      if (isRevenueOrder(o, includePending)) {
+        pEntry.grossSpending = round2(pEntry.grossSpending + item.grossAmount);
+        pEntry.discounts = round2(pEntry.discounts + item.discountAmount);
+        pEntry.refunds = round2(pEntry.refunds + item.refundAmount);
+        pEntry.spending = round2(pEntry.spending + item.netAmount);
+
+        const cEntry = categorySpendMap.get(item.category) || {
+          category: item.category,
+          revenue: 0,
+          quantity: 0,
+          orders: 0,
+        };
+        cEntry.revenue = round2(cEntry.revenue + item.netAmount);
+        cEntry.quantity += item.quantity;
+        cEntry.orders += 1;
+        categorySpendMap.set(item.category, cEntry);
+      }
+
+      const pMonthSlot = pEntry.monthlyAcc.get(mKey);
+      if (pMonthSlot) {
+        pMonthSlot.orders += 1;
+        if (isFulfilledUnitsOrder(o, includePending)) pMonthSlot.quantity += item.quantity;
+        if (isRevenueOrder(o, includePending)) {
+          pMonthSlot.spending = round2(pMonthSlot.spending + item.netAmount);
+        }
+      }
+
+      pEntry.orderLines.push({
+        orderId: o.id,
+        orderDate: o.orderDate,
+        status: o.status,
+        channel: o.channel,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        grossAmount: item.grossAmount,
+        discountAmount: item.discountAmount,
+        refundAmount: item.refundAmount,
+        netAmount: item.netAmount,
+      });
+
       purchasedProductsMap.set(item.productId, pEntry);
     }
   }
+
+  const totalCustLifetimeSpend = customerStats.lifetimeSpending || 0;
+  const enrichedPurchasedProducts = Array.from(purchasedProductsMap.values())
+    .map((p) => {
+      const avgPricePaid = p.quantity > 0 ? round2(p.spending / p.quantity) : p.catalogUnitPrice;
+      const avgQtyPerOrder = p.orders > 0 ? round2(p.quantity / p.orders) : 0;
+      const shareOfCustomerSpendPct =
+        totalCustLifetimeSpend > 0 ? round2((p.spending / totalCustLifetimeSpend) * 100) : 0;
+      const monthlySeries = monthBuckets.map((b) => ({
+        label: b.label,
+        fullLabel: b.fullLabel,
+        ...p.monthlyAcc.get(b.key),
+      }));
+
+      return {
+        productId: p.productId,
+        sku: p.sku,
+        productName: p.productName,
+        category: p.category,
+        icon: p.icon,
+        palette: p.palette,
+        catalogUnitPrice: p.catalogUnitPrice,
+        orders: p.orders,
+        quantity: p.quantity,
+        grossSpending: p.grossSpending,
+        discounts: p.discounts,
+        refunds: p.refunds,
+        spending: p.spending,
+        avgPricePaid,
+        avgQtyPerOrder,
+        shareOfCustomerSpendPct,
+        firstPurchasedDate: p.firstPurchasedDate ? p.firstPurchasedDate.toISOString() : null,
+        lastPurchasedDate: p.lastPurchasedDate ? p.lastPurchasedDate.toISOString() : null,
+        monthlySeries,
+        orderLines: p.orderLines,
+      };
+    })
+    .sort((a, b) => b.spending - a.spending || b.quantity - a.quantity);
+
+  // Unpurchased catalog products for Cross-Sell / Upsell recommendations
+  const purchasedIds = new Set(purchasedProductsMap.keys());
+  const globalProdMetrics = computeProductMetrics(
+    db.products,
+    currentOrders,
+    previousOrders,
+    includePending,
+    dateWindow.dayCount
+  );
+  const unpurchasedProducts = globalProdMetrics
+    .filter((p) => !purchasedIds.has(p.id) && p.unitsDemanded > 0)
+    .sort((a, b) => b.demandScore - a.demandScore || b.totalRevenue - a.totalRevenue);
 
   const monthlyBehavior = monthBuckets.map((b) => ({
     label: b.label,
@@ -1006,9 +1185,9 @@ export function computeCustomerDetailAnalytics(db, customerId, dateWindow, setti
         companyPeriodNet > 0 ? round2((customerStats.totalSpending / companyPeriodNet) * 100) : 0,
     },
     monthlyBehavior,
-    mostPurchasedProducts: Array.from(purchasedProductsMap.values()).sort(
-      (a, b) => b.quantity - a.quantity || b.spending - a.spending
-    ),
+    mostPurchasedProducts: enrichedPurchasedProducts,
+    unpurchasedProducts,
+    categoryAffinity: Array.from(categorySpendMap.values()).sort((a, b) => b.revenue - a.revenue),
     orders: allCustomerOrders,
   };
 }

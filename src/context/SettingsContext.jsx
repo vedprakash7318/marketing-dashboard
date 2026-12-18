@@ -2,18 +2,18 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import analyticsService from '../services/analyticsService';
 import apiClient from '../services/apiClient';
 
-const STORAGE_KEY = 'tailly_bi_settings';
+const STORAGE_KEY = 'tailly_bi_settings_v2';
 
 export const DEFAULT_SETTINGS = {
   inactivityDays: 90,
   recentWarningDays: 45,
-  currency: 'USD',
+  currency: 'INR',
   includePendingRevenue: false,
   compactTables: false,
   defaultDatePreset: 'last_30_days',
   dataSourceMode: 'mock',
   apiBaseUrl: '/api/v1',
-  companyName: 'Tailly Commerce Corp.',
+  companyName: 'Tailly India Enterprise',
 };
 
 const SettingsContext = createContext(null);

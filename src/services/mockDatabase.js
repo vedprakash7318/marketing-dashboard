@@ -24,97 +24,114 @@ function round2(n) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
+/**
+ * 36 simple, easily explainable commercial & office products with realistic INR pricing
+ */
 const PRODUCT_CATALOG_SPECS = [
   // Stars / Best Sellers
-  { sku: 'TL-WH-101', name: 'Apex UltraWide 38" Pro Monitor', category: 'Workspace Hardware', unitPrice: 849, icon: 'monitor', palette: ['#4F46E5', '#2563EB'], profile: 'star' },
-  { sku: 'TL-AC-102', name: 'Pulse ANC Studio Headset', category: 'Audio & Collaboration', unitPrice: 289, icon: 'headphones', palette: ['#0EA5E9', '#6366F1'], profile: 'star' },
-  { sku: 'TL-SA-103', name: 'Bolt Thunderbolt 5 Dock', category: 'Smart Accessories', unitPrice: 179, icon: 'hub', palette: ['#10B981', '#0D9488'], profile: 'star_volume' },
-  { sku: 'TL-SA-104', name: 'KeyCraft Pro Mechanical Keyboard', category: 'Smart Accessories', unitPrice: 149, icon: 'keyboard', palette: ['#6366F1', '#8B5CF6'], profile: 'star_volume' },
-  { sku: 'TL-EF-105', name: 'ErgoLift Dual-Motor Standing Desk', category: 'Ergonomic Furniture', unitPrice: 980, icon: 'desk', palette: ['#F59E0B', '#EA580C'], profile: 'star' },
+  { sku: 'TL-MON-101', name: 'Smart 24-Inch Office Monitor', category: 'Computers & Displays', unitPrice: 12500, icon: 'monitor', palette: ['#4F46E5', '#2563EB'], profile: 'star' },
+  { sku: 'TL-AUD-102', name: 'Wireless Bluetooth Headset', category: 'Audio & Accessories', unitPrice: 2450, icon: 'headphones', palette: ['#0EA5E9', '#6366F1'], profile: 'star' },
+  { sku: 'TL-ACC-103', name: '4-Port USB-C Hub Adapter', category: 'Computer Accessories', unitPrice: 1150, icon: 'hub', palette: ['#10B981', '#0D9488'], profile: 'star_volume' },
+  { sku: 'TL-ACC-104', name: 'Wireless Keyboard & Mouse Combo', category: 'Computer Accessories', unitPrice: 1490, icon: 'keyboard', palette: ['#6366F1', '#8B5CF6'], profile: 'star_volume' },
+  { sku: 'TL-FUR-105', name: 'Executive Mesh Office Chair', category: 'Office Furniture', unitPrice: 8900, icon: 'chair', palette: ['#F59E0B', '#EA580C'], profile: 'star' },
 
-  // High-Ticket Enterprise Revenue Drivers
-  { sku: 'TL-NE-201', name: 'CoreMesh Enterprise 10G Switch', category: 'Networking & Edge', unitPrice: 2150, icon: 'server', palette: ['#1D4ED8', '#312E81'], profile: 'high_ticket' },
-  { sku: 'TL-CA-202', name: 'OmniEdge Cloud Gateway Appliance', category: 'Cloud Appliances', unitPrice: 2890, icon: 'cloud', palette: ['#4338CA', '#7C3AED'], profile: 'high_ticket' },
-  { sku: 'TL-AC-203', name: 'VisionBar 4K Conference Room Kit', category: 'Audio & Collaboration', unitPrice: 1640, icon: 'camera', palette: ['#0284C7', '#1D4ED8'], profile: 'high_ticket' },
-  { sku: 'TL-EF-204', name: 'AeroMesh Executive Ergonomic Chair', category: 'Ergonomic Furniture', unitPrice: 1190, icon: 'chair', palette: ['#0F766E', '#047857'], profile: 'high_ticket' },
+  // High-Ticket Revenue Drivers
+  { sku: 'TL-NET-201', name: '24-Port Gigabit Network Switch', category: 'Networking & Power', unitPrice: 18500, icon: 'server', palette: ['#1D4ED8', '#312E81'], profile: 'high_ticket' },
+  { sku: 'TL-PRT-202', name: 'All-in-One Laser Jet Printer', category: 'Printers & Scanners', unitPrice: 24800, icon: 'cloud', palette: ['#4338CA', '#7C3AED'], profile: 'high_ticket' },
+  { sku: 'TL-AUD-203', name: 'HD Office Meeting Projector', category: 'Audio & Accessories', unitPrice: 32500, icon: 'camera', palette: ['#0284C7', '#1D4ED8'], profile: 'high_ticket' },
+  { sku: 'TL-FUR-204', name: 'Wooden Manager Office Table', category: 'Office Furniture', unitPrice: 16400, icon: 'desk', palette: ['#0F766E', '#047857'], profile: 'high_ticket' },
 
   // Steady Performers
-  { sku: 'TL-WH-301', name: 'Lumina 27" 4K IPS Reference Display', category: 'Workspace Hardware', unitPrice: 540, icon: 'monitor', palette: ['#3B82F6', '#06B6D4'], profile: 'steady' },
-  { sku: 'TL-SA-302', name: 'Glide Precision Wireless Mouse', category: 'Smart Accessories', unitPrice: 89, icon: 'mouse', palette: ['#64748B', '#334155'], profile: 'steady_volume' },
-  { sku: 'TL-NE-303', name: 'AirWave Wi-Fi 7 Tri-Band Access Point', category: 'Networking & Edge', unitPrice: 420, icon: 'wifi', palette: ['#0EA5E9', '#2563EB'], profile: 'steady' },
-  { sku: 'TL-AC-304', name: 'ClearVoice Pod Condenser Mic', category: 'Audio & Collaboration', unitPrice: 199, icon: 'mic', palette: ['#EC4899', '#8B5CF6'], profile: 'steady' },
-  { sku: 'TL-CA-305', name: 'VaultNAS 4-Bay Edge Storage Node', category: 'Cloud Appliances', unitPrice: 1120, icon: 'database', palette: ['#475569', '#1E293B'], profile: 'steady' },
+  { sku: 'TL-MON-301', name: '27-Inch Full HD LED Monitor', category: 'Computers & Displays', unitPrice: 16900, icon: 'monitor', palette: ['#3B82F6', '#06B6D4'], profile: 'steady' },
+  { sku: 'TL-ACC-302', name: 'Silent Wireless Optical Mouse', category: 'Computer Accessories', unitPrice: 690, icon: 'mouse', palette: ['#64748B', '#334155'], profile: 'steady_volume' },
+  { sku: 'TL-NET-303', name: 'Dual-Band Wi-Fi 6 Router', category: 'Networking & Power', unitPrice: 3650, icon: 'wifi', palette: ['#0EA5E9', '#2563EB'], profile: 'steady' },
+  { sku: 'TL-AUD-304', name: 'Conference Table Speaker Mic', category: 'Audio & Accessories', unitPrice: 4200, icon: 'mic', palette: ['#EC4899', '#8B5CF6'], profile: 'steady' },
+  { sku: 'TL-PRT-305', name: '1TB Portable External SSD', category: 'Storage & Backup', unitPrice: 7800, icon: 'database', palette: ['#475569', '#1E293B'], profile: 'steady' },
 
-  // Surging Demand Products (strong recent momentum)
-  { sku: 'TL-CA-401', name: 'NeuralBox Local AI Inference Node', category: 'Cloud Appliances', unitPrice: 1850, icon: 'cpu', palette: ['#7C3AED', '#4F46E5'], profile: 'surging' },
-  { sku: 'TL-AC-402', name: 'SpatialCam AI Auto-Tracking Webcam', category: 'Audio & Collaboration', unitPrice: 249, icon: 'camera', palette: ['#06B6D4', '#3B82F6'], profile: 'surging' },
-  { sku: 'TL-SA-403', name: 'GaN 240W Smart Desk Power Matrix', category: 'Smart Accessories', unitPrice: 129, icon: 'zap', palette: ['#10B981', '#22C55E'], profile: 'surging' },
-  { sku: 'TL-WH-404', name: 'Slate OLED 16" Portable Second Screen', category: 'Workspace Hardware', unitPrice: 399, icon: 'monitor', palette: ['#6366F1', '#06B6D4'], profile: 'surging' },
+  // Surging Demand Products (rapid recent growth)
+  { sku: 'TL-SEC-401', name: '4-Camera HD CCTV Security Kit', category: 'Security & Surveillance', unitPrice: 14200, icon: 'camera', palette: ['#7C3AED', '#4F46E5'], profile: 'surging' },
+  { sku: 'TL-AUD-402', name: 'Full-HD USB Video Calling Webcam', category: 'Audio & Accessories', unitPrice: 1950, icon: 'camera', palette: ['#06B6D4', '#3B82F6'], profile: 'surging' },
+  { sku: 'TL-NET-403', name: '65W Fast Type-C Laptop Charger', category: 'Networking & Power', unitPrice: 1650, icon: 'zap', palette: ['#10B981', '#22C55E'], profile: 'surging' },
+  { sku: 'TL-PRT-404', name: 'Color Ink Tank Office Printer', category: 'Printers & Scanners', unitPrice: 13800, icon: 'layers', palette: ['#6366F1', '#06B6D4'], profile: 'surging' },
 
   // Steady Mid-Tier
-  { sku: 'TL-EF-501', name: 'FlexArm Dual Heavy-Duty Monitor Mount', category: 'Ergonomic Furniture', unitPrice: 165, icon: 'layers', palette: ['#475569', '#64748B'], profile: 'steady' },
-  { sku: 'TL-SA-502', name: 'MagDock 3-in-1 Desk Charging Stand', category: 'Smart Accessories', unitPrice: 79, icon: 'zap', palette: ['#8B5CF6', '#EC4899'], profile: 'steady_volume' },
-  { sku: 'TL-NE-503', name: 'ShieldWall Rackmount VPN Firewall', category: 'Networking & Edge', unitPrice: 780, icon: 'shield', palette: ['#DC2626', '#EA580C'], profile: 'steady' },
+  { sku: 'TL-FUR-501', name: 'Adjustable Aluminium Laptop Stand', category: 'Office Furniture', unitPrice: 1290, icon: 'layers', palette: ['#475569', '#64748B'], profile: 'steady' },
+  { sku: 'TL-NET-502', name: '20000mAh Fast Power Bank', category: 'Networking & Power', unitPrice: 1890, icon: 'zap', palette: ['#8B5CF6', '#EC4899'], profile: 'steady_volume' },
+  { sku: 'TL-NET-503', name: '1100VA Battery Backup UPS', category: 'Networking & Power', unitPrice: 6400, icon: 'shield', palette: ['#DC2626', '#EA580C'], profile: 'steady' },
 
-  // Declining Demand Products (were strong earlier, slowing recently)
-  { sku: 'TL-WH-601', name: 'ClassicView 24" Full-HD Office Monitor', category: 'Workspace Hardware', unitPrice: 235, icon: 'monitor', palette: ['#64748B', '#475569'], profile: 'declining' },
-  { sku: 'TL-SA-602', name: 'Legacy USB-A Multiport Adapter Hub', category: 'Smart Accessories', unitPrice: 45, icon: 'hub', palette: ['#78716C', '#57534E'], profile: 'declining' },
-  { sku: 'TL-AC-603', name: 'WiredDesk Entry VoIP Headset', category: 'Audio & Collaboration', unitPrice: 69, icon: 'headphones', palette: ['#71717A', '#52525B'], profile: 'declining' },
-  { sku: 'TL-NE-604', name: 'BranchLink Wi-Fi 6 Dual-Band Router', category: 'Networking & Edge', unitPrice: 189, icon: 'wifi', palette: ['#94A3B8', '#64748B'], profile: 'declining' },
+  // Declining Demand Products
+  { sku: 'TL-MON-601', name: '19-Inch Standard Office Screen', category: 'Computers & Displays', unitPrice: 7200, icon: 'monitor', palette: ['#64748B', '#475569'], profile: 'declining' },
+  { sku: 'TL-ACC-602', name: 'Wired USB Optical Mouse', category: 'Computer Accessories', unitPrice: 350, icon: 'mouse', palette: ['#78716C', '#57534E'], profile: 'declining' },
+  { sku: 'TL-AUD-603', name: 'Basic Wired Call Center Headset', category: 'Audio & Accessories', unitPrice: 890, icon: 'headphones', palette: ['#71717A', '#52525B'], profile: 'declining' },
+  { sku: 'TL-NET-604', name: 'Single-Band 300Mbps Wi-Fi Router', category: 'Networking & Power', unitPrice: 1250, icon: 'wifi', palette: ['#94A3B8', '#64748B'], profile: 'declining' },
 
   // Low-Demand / Niche Products
-  { sku: 'TL-EF-701', name: 'Acoustic Felt Desk Privacy Divider', category: 'Ergonomic Furniture', unitPrice: 145, icon: 'layers', palette: ['#0D9488', '#115E59'], profile: 'low' },
-  { sku: 'TL-SA-702', name: 'BioKey FIDO2 USB-C Security Token', category: 'Smart Accessories', unitPrice: 65, icon: 'shield', palette: ['#2563EB', '#1E40AF'], profile: 'low' },
-  { sku: 'TL-CA-703', name: 'RackSensor Environmental Monitor', category: 'Cloud Appliances', unitPrice: 310, icon: 'cpu', palette: ['#D97706', '#B45309'], profile: 'low' },
-  { sku: 'TL-EF-704', name: 'Contour Gel Ergonomic Footrest', category: 'Ergonomic Furniture', unitPrice: 58, icon: 'desk', palette: ['#65A30D', '#4D7C0F'], profile: 'low' },
-  { sku: 'TL-AC-705', name: 'EchoBar Compact USB Soundbar', category: 'Audio & Collaboration', unitPrice: 115, icon: 'mic', palette: ['#9333EA', '#6B21A8'], profile: 'low' },
-  { sku: 'TL-WH-706', name: 'StudioLight Halo Clip Task Lamp', category: 'Workspace Hardware', unitPrice: 95, icon: 'zap', palette: ['#F59E0B', '#D97706'], profile: 'low' },
-  { sku: 'TL-NE-707', name: 'FiberLink SFP+ 10G Transceiver Pair', category: 'Networking & Edge', unitPrice: 110, icon: 'server', palette: ['#0284C7', '#0369A1'], profile: 'steady' },
-  { sku: 'TL-SA-708', name: 'Braided 240W USB-C Pro Cable (2m)', category: 'Smart Accessories', unitPrice: 34, icon: 'hub', palette: ['#334155', '#0F172A'], profile: 'steady_volume' },
-  { sku: 'TL-CA-709', name: 'BackupUPS 1500VA Smart Battery', category: 'Cloud Appliances', unitPrice: 460, icon: 'zap', palette: ['#16A34A', '#15803D'], profile: 'steady' },
+  { sku: 'TL-FUR-701', name: 'Cushioned Office Visitor Chair', category: 'Office Furniture', unitPrice: 3800, icon: 'chair', palette: ['#0D9488', '#115E59'], profile: 'low' },
+  { sku: 'TL-ACC-702', name: '128GB High-Speed Pen Drive', category: 'Storage & Backup', unitPrice: 950, icon: 'database', palette: ['#2563EB', '#1E40AF'], profile: 'low' },
+  { sku: 'TL-SEC-703', name: 'Biometric Attendance Machine', category: 'Security & Surveillance', unitPrice: 5400, icon: 'cpu', palette: ['#D97706', '#B45309'], profile: 'low' },
+  { sku: 'TL-ACC-704', name: 'Padded Executive Laptop Backpack', category: 'Computer Accessories', unitPrice: 1450, icon: 'layers', palette: ['#65A30D', '#4D7C0F'], profile: 'low' },
+  { sku: 'TL-AUD-705', name: 'Compact USB Desk Soundbar', category: 'Audio & Accessories', unitPrice: 1350, icon: 'mic', palette: ['#9333EA', '#6B21A8'], profile: 'low' },
+  { sku: 'TL-FUR-706', name: 'LED Study & Desk Lamp', category: 'Office Furniture', unitPrice: 1100, icon: 'zap', palette: ['#F59E0B', '#D97706'], profile: 'low' },
+  { sku: 'TL-PRT-707', name: '2TB External Hard Disk Drive', category: 'Storage & Backup', unitPrice: 5900, icon: 'database', palette: ['#0284C7', '#0369A1'], profile: 'steady' },
+  { sku: 'TL-ACC-708', name: '6-Socket Spike Guard Extension', category: 'Networking & Power', unitPrice: 590, icon: 'hub', palette: ['#334155', '#0F172A'], profile: 'steady_volume' },
+  { sku: 'TL-PRT-709', name: 'A4 Printing Paper Carton (5 Reams)', category: 'Printers & Scanners', unitPrice: 1680, icon: 'layers', palette: ['#16A34A', '#15803D'], profile: 'steady_volume' },
 
   // Zero Orders / Never Sold Products
-  { sku: 'TL-CA-901', name: 'QuantumVault Hardware HSM Module', category: 'Cloud Appliances', unitPrice: 3450, icon: 'shield', palette: ['#4F46E5', '#312E81'], profile: 'zero' },
-  { sku: 'TL-EF-902', name: 'Modular Acoustic Conference Pod', category: 'Ergonomic Furniture', unitPrice: 4890, icon: 'layers', palette: ['#0F766E', '#134E4A'], profile: 'zero' },
+  { sku: 'TL-SEC-901', name: 'Digital Biometric Office Safe', category: 'Security & Surveillance', unitPrice: 28500, icon: 'shield', palette: ['#4F46E5', '#312E81'], profile: 'zero' },
+  { sku: 'TL-NET-902', name: '3KVA Enterprise Online UPS', category: 'Networking & Power', unitPrice: 42000, icon: 'server', palette: ['#0F766E', '#134E4A'], profile: 'zero' },
 ];
 
 const FIRST_NAMES = [
-  'Aarav', 'Elena', 'Marcus', 'Sophia', 'Liam', 'Priya', 'Noah', 'Maya', 'Ethan', 'Isabella',
-  'Lucas', 'Ananya', 'Oliver', 'Zoe', 'Benjamin', 'Nadia', 'Sebastian', 'Hannah', 'Daniel', 'Chloe',
-  'Mateo', 'Aria', 'Julian', 'Leila', 'Samuel', 'Camila', 'Gabriel', 'Meera', 'Henry', 'Stella',
-  'Victor', 'Clara', 'Adrian', 'Rohan', 'Natalie', 'Owen', 'Kavya', 'Leo', 'Grace', 'Wyatt',
+  'Rajesh', 'Priya', 'Amit', 'Sneha', 'Vikram', 'Neha', 'Suresh', 'Anjali', 'Rohan', 'Pooja',
+  'Karan', 'Divya', 'Manish', 'Kavita', 'Deepak', 'Ritu', 'Sanjay', 'Meena', 'Arjun', 'Swati',
+  'Nikhil', 'Shalini', 'Vivek', 'Nandini', 'Prakash', 'Rekha', 'Gaurav', 'Ankita', 'Tarun', 'Pallavi',
+  'Harish', 'Sunita', 'Abhishek', 'Komal', 'Ashok', 'Bhavna', 'Mukesh', 'Seema', 'Yogesh', 'Shruti',
 ];
 
 const LAST_NAMES = [
-  'Patel', 'Vance', 'Chen', 'Rodriguez', 'Kowalski', 'Sharma', 'Lindqvist', 'Bennett', 'Nakamura', 'Morales',
-  'Foster', 'Kapoor', 'Sinclair', 'Alvarez', 'Houghton', 'Gupta', 'Thornton', 'Bauer', 'Ibrahim', 'Donovan',
-  'Verma', 'Gallagher', 'Mendez', 'Mercer', 'Sato', 'Keller', 'Brooks', 'Nolan', 'Diaz', 'Campbell',
+  'Sharma', 'Verma', 'Patel', 'Gupta', 'Singh', 'Joshi', 'Nair', 'Kulkarni', 'Mehta', 'Iyer',
+  'Malhotra', 'Reddy', 'Agarwal', 'Desai', 'Tiwari', 'Saxena', 'Choudhary', 'Krishnan', 'Kapoor', 'Bansal',
+  'Mishra', 'Chauhan', 'Sinha', 'Rao', 'Shetty', 'Menon', 'Dubey', 'Chatterjee', 'Bhatia', 'Deshmukh',
 ];
 
-const COMPANIES = [
-  'Northstar Systems', 'Vanguard Logistics', 'Apex CloudWorks', 'Meridian Retail Group', 'Helios Biotech',
-  'Cobalt Financial', 'Prism Architecture', 'Stratos AI Labs', 'Cedarbrook Health', 'BlueRidge Energy',
-  'Silverline Media', 'Solstice Ventures', 'Quantum Freight', 'Evergreen Robotics', 'Atlas Legal Partners',
-  'Horizon Manufacturing', 'Nimbus Security', 'Kestrel Telecom', 'Cascade Design Co.', 'Beacon Analytics',
-  'Summit Dynamics', 'Redwood Commerce', 'Vertex Engineering', 'Oakhaven Hospitality', 'Ironclad Defense',
-  'Harborline Imports', 'Monarch Pharma', 'Lumen Education', 'Catalyst Software', 'Tidal Wave Studios',
+const COMPANY_SUFFIXES = [
+  'Electronics Pvt Ltd',
+  'Traders & Co',
+  'Office Solutions',
+  'Enterprises',
+  'IT Distributors',
+  'Hardware Mart',
+  'Systems & Services',
+  'Digital World',
+  'Agencies',
+  'Retail Hub',
+  'Supermart',
+  'Consultancy',
+  'Infra Projects',
+  'Supplies Pvt Ltd',
+  'Computers',
 ];
 
-const CITIES = [
-  { city: 'San Francisco', country: 'USA' },
-  { city: 'New York', country: 'USA' },
-  { city: 'Austin', country: 'USA' },
-  { city: 'Seattle', country: 'USA' },
-  { city: 'Chicago', country: 'USA' },
-  { city: 'London', country: 'UK' },
-  { city: 'Toronto', country: 'Canada' },
-  { city: 'Berlin', country: 'Germany' },
-  { city: 'Singapore', country: 'Singapore' },
-  { city: 'Bengaluru', country: 'India' },
+const INDIAN_CITIES = [
+  { city: 'Mumbai', country: 'Maharashtra' },
+  { city: 'New Delhi', country: 'Delhi NCR' },
+  { city: 'Bengaluru', country: 'Karnataka' },
+  { city: 'Pune', country: 'Maharashtra' },
+  { city: 'Ahmedabad', country: 'Gujarat' },
+  { city: 'Hyderabad', country: 'Telangana' },
+  { city: 'Chennai', country: 'Tamil Nadu' },
+  { city: 'Jaipur', country: 'Rajasthan' },
+  { city: 'Surat', country: 'Gujarat' },
+  { city: 'Lucknow', country: 'Uttar Pradesh' },
+  { city: 'Indore', country: 'Madhya Pradesh' },
+  { city: 'Kochi', country: 'Kerala' },
+  { city: 'Nagpur', country: 'Maharashtra' },
+  { city: 'Chandigarh', country: 'Punjab' },
+  { city: 'Kolkata', country: 'West Bengal' },
 ];
 
-const CHANNELS = ['Direct Web', 'B2B Portal', 'Sales Rep', 'Partner Channel'];
-const PAYMENT_METHODS = ['Corporate Card', 'ACH / Wire', 'Invoice Net-30', 'Credit Card', 'Digital Wallet'];
+const CHANNELS = ['Direct Website', 'B2B Dealer Portal', 'Sales Executive', 'WhatsApp & Phone Order'];
+const PAYMENT_METHODS = ['UPI / QR Pay', 'NEFT / RTGS Bank', 'Corporate Card', 'Credit Net-30', 'Cash on Delivery'];
 
 let cachedDb = null;
 
@@ -128,7 +145,12 @@ export function getMockDatabase(referenceDate = new Date()) {
   // 1. Build 36 Products
   const products = PRODUCT_CATALOG_SPECS.map((spec, idx) => {
     const id = `PRD-${String(idx + 1).padStart(3, '0')}`;
-    const launchOffsetDays = spec.profile === 'zero' ? randInt(rng, 20, 60) : spec.profile === 'surging' ? randInt(rng, 90, 260) : randInt(rng, 760, 1100);
+    const launchOffsetDays =
+      spec.profile === 'zero'
+        ? randInt(rng, 25, 65)
+        : spec.profile === 'surging'
+          ? randInt(rng, 90, 260)
+          : randInt(rng, 760, 1100);
     const launchDate = new Date(todayMidnight.getTime() - launchOffsetDays * 86400000);
     return {
       id,
@@ -139,27 +161,28 @@ export function getMockDatabase(referenceDate = new Date()) {
       launchDate: launchDate.toISOString(),
       icon: spec.icon,
       palette: spec.palette,
-      stockOnHand: spec.profile === 'zero' ? 14 : randInt(rng, 24, 420),
+      stockOnHand: spec.profile === 'zero' ? 12 : randInt(rng, 24, 420),
       rating: round2(spec.profile === 'zero' ? 0 : spec.profile === 'declining' ? 3.8 + rng() * 0.5 : 4.3 + rng() * 0.65),
       _profile: spec.profile,
     };
   });
 
-  // 2. Build 120 Customers
+  // 2. Build 120 Simple Indian Customers
   const customers = [];
   for (let i = 0; i < 120; i++) {
     const id = `CUS-${String(i + 1).padStart(3, '0')}`;
     const first = FIRST_NAMES[i % FIRST_NAMES.length];
     const last = LAST_NAMES[(i * 7 + Math.floor(i / 5)) % LAST_NAMES.length];
     const name = `${first} ${last}`;
-    const company = i % 5 === 4 ? `${first} ${last} Consulting` : COMPANIES[i % COMPANIES.length];
-    const loc = CITIES[i % CITIES.length];
-    const domain = company.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) + '.com';
+    const suffix = COMPANY_SUFFIXES[i % COMPANY_SUFFIXES.length];
+    const company = i % 4 === 0 ? `${last} ${suffix}` : `${first} ${last} ${suffix}`;
+    const loc = INDIAN_CITIES[i % INDIAN_CITIES.length];
+    const domain = `${last.toLowerCase()}${first.toLowerCase().slice(0, 3)}.in`;
     const email = `${first.toLowerCase()}.${last.toLowerCase()}${i > 39 ? i : ''}@${domain}`;
-    const phone = `+1 (${randInt(rng, 210, 919)}) ${randInt(rng, 220, 989)}-${String(randInt(rng, 1000, 9999))}`;
+    const phone = `+91 ${randInt(rng, 70, 99)}${String(randInt(rng, 100, 999))} ${String(randInt(rng, 10000, 99999))}`;
 
     let profile = 'steady';
-    let segment = 'Mid-Market';
+    let segment = 'Wholesaler';
     let joinedDaysAgo = randInt(rng, 220, 1080);
 
     if (i < 6) {
@@ -168,7 +191,7 @@ export function getMockDatabase(referenceDate = new Date()) {
       joinedDaysAgo = randInt(rng, 650, 1090);
     } else if (i < 14) {
       profile = 'frequent';
-      segment = i % 2 === 0 ? 'Enterprise' : 'Mid-Market';
+      segment = i % 2 === 0 ? 'Enterprise' : 'Distributor';
       joinedDaysAgo = randInt(rng, 520, 1050);
     } else if (i < 22) {
       profile = 'high_aov';
@@ -176,19 +199,19 @@ export function getMockDatabase(referenceDate = new Date()) {
       joinedDaysAgo = randInt(rng, 450, 1000);
     } else if (i < 82) {
       profile = 'steady';
-      segment = i % 3 === 0 ? 'SMB' : i % 3 === 1 ? 'Mid-Market' : 'Individual';
+      segment = i % 3 === 0 ? 'Retailer' : i % 3 === 1 ? 'Distributor' : 'Direct Buyer';
       joinedDaysAgo = randInt(rng, 150, 1050);
     } else if (i < 94) {
       profile = 'new_recent';
-      segment = i % 2 === 0 ? 'SMB' : 'Mid-Market';
+      segment = i % 2 === 0 ? 'Retailer' : 'Distributor';
       joinedDaysAgo = randInt(rng, 2, 26);
     } else if (i < 112) {
       profile = 'inactive';
-      segment = i % 2 === 0 ? 'SMB' : 'Mid-Market';
+      segment = i % 2 === 0 ? 'Retailer' : 'Distributor';
       joinedDaysAgo = randInt(rng, 360, 1050);
     } else {
       profile = 'never';
-      segment = i % 2 === 0 ? 'SMB' : 'Individual';
+      segment = i % 2 === 0 ? 'Retailer' : 'Direct Buyer';
       joinedDaysAgo = randInt(rng, 15, 240);
     }
 
@@ -208,7 +231,6 @@ export function getMockDatabase(referenceDate = new Date()) {
     });
   }
 
-  // Helper to pick product weighted by date recency so surging/declining profiles shine
   const sellableProducts = products.filter((p) => p._profile !== 'zero');
   function pickProductForDaysAgo(daysAgo) {
     const weights = sellableProducts.map((p) => {
@@ -278,8 +300,7 @@ export function getMockDatabase(referenceDate = new Date()) {
     const daysAgo = Math.max(0, Math.floor((todayMidnight.getTime() - orderTime.getTime()) / 86400000));
     const customer = forcedCustomer || pickCustomerForDaysAgo(daysAgo);
 
-    // Determine item count based on customer profile
-    const maxItems = customer._profile === 'vip' || customer._profile === 'high_aov' ? 5 : 3;
+    const maxItems = customer._profile === 'vip' || customer._profile === 'high_aov' ? 6 : 3;
     const itemCount = randInt(rng, 1, maxItems);
 
     const chosenIds = new Set();
@@ -291,14 +312,13 @@ export function getMockDatabase(referenceDate = new Date()) {
 
       let qty = 1;
       if (prod._profile === 'star_volume' || prod._profile === 'steady_volume') {
-        qty = randInt(rng, 2, customer._profile === 'vip' ? 10 : 6);
+        qty = randInt(rng, 2, customer._profile === 'vip' ? 12 : 6);
       } else if (customer._profile === 'vip' || customer._profile === 'high_aov') {
         qty = randInt(rng, 1, 5);
       } else {
         qty = randInt(rng, 1, 3);
       }
 
-      // Slight realistic price variation over time (+/- 4% seasonal promo)
       const priceFactor = 0.97 + rng() * 0.06;
       const unitPrice = round2(prod.unitPrice * priceFactor);
       const lineGross = round2(unitPrice * qty);
@@ -329,7 +349,6 @@ export function getMockDatabase(referenceDate = new Date()) {
 
     const grossAmount = round2(rawItems.reduce((s, it) => s + it.grossAmount, 0));
 
-    // Determine Status
     let status = forcedStatus;
     if (!status) {
       const r = rng();
@@ -350,13 +369,11 @@ export function getMockDatabase(referenceDate = new Date()) {
       }
     }
 
-    // Discounts on ~40% of orders (volume or promo discount 4% - 16%)
-    const hasDiscount = rng() < 0.40 || grossAmount > 2500;
-    const discountRate = hasDiscount ? 0.04 + rng() * 0.11 : 0;
+    const hasDiscount = rng() < 0.40 || grossAmount > 40000;
+    const discountRate = hasDiscount ? 0.03 + rng() * 0.10 : 0;
     const discountAmount = status === 'Cancelled' ? 0 : round2(grossAmount * discountRate);
     const afterDiscount = round2(grossAmount - discountAmount);
 
-    // Refunds: Full refund for 'Refunded' status; occasional partial refund (~3% of Completed)
     let refundAmount = 0;
     if (status === 'Refunded') {
       refundAmount = afterDiscount;
@@ -366,7 +383,6 @@ export function getMockDatabase(referenceDate = new Date()) {
 
     const netAmount = status === 'Cancelled' ? 0 : round2(Math.max(0, afterDiscount - refundAmount));
 
-    // Pro-rata allocate discount, refund, and net across items so sums match exactly
     let allocatedDiscount = 0;
     let allocatedRefund = 0;
     let allocatedNet = 0;
@@ -415,7 +431,10 @@ export function getMockDatabase(referenceDate = new Date()) {
       orderDate: orderTime.toISOString(),
       status,
       channel: pick(rng, CHANNELS),
-      paymentMethod: customer.segment === 'Enterprise' ? pick(rng, ['Invoice Net-30', 'ACH / Wire', 'Corporate Card']) : pick(rng, PAYMENT_METHODS),
+      paymentMethod:
+        customer.segment === 'Enterprise'
+          ? pick(rng, ['Credit Net-30', 'NEFT / RTGS Bank', 'Corporate Card'])
+          : pick(rng, PAYMENT_METHODS),
       grossAmount,
       discountAmount,
       refundAmount,
@@ -425,7 +444,7 @@ export function getMockDatabase(referenceDate = new Date()) {
     });
   }
 
-  // 3A. Guarantee rich historical orders across 2024, 2025, 2026 (up to 91 days ago)
+  // Historical orders across 2024, 2025, 2026
   const startHistoryDate = new Date(now.getFullYear() - 2, 0, 1, 9, 0, 0, 0);
   const ninetyOneDaysAgo = new Date(todayMidnight.getTime() - 91 * 86400000);
 
@@ -433,16 +452,16 @@ export function getMockDatabase(referenceDate = new Date()) {
   while (dayCursor < ninetyOneDaysAgo) {
     const month = dayCursor.getMonth();
     const dayOfWeek = dayCursor.getDay();
-    const yearDiff = dayCursor.getFullYear() - (now.getFullYear() - 2); // 0, 1, 2
-    const q4Boost = month >= 10 ? 1.35 : month === 0 ? 0.88 : 1.0;
-    const weekendFactor = dayOfWeek === 0 || dayOfWeek === 6 ? 0.65 : 1.15;
+    const yearDiff = dayCursor.getFullYear() - (now.getFullYear() - 2);
+    const q4Boost = month >= 9 && month <= 11 ? 1.35 : month === 0 ? 0.88 : 1.0; // Festive Q3/Q4 boost
+    const weekendFactor = dayOfWeek === 0 ? 0.6 : 1.15;
     const growthFactor = 0.82 + yearDiff * 0.22;
 
     const expectedOrders = 1.15 * q4Boost * weekendFactor * growthFactor;
     const countToday = Math.floor(expectedOrders) + (rng() < expectedOrders % 1 ? 1 : 0);
 
     for (let j = 0; j < countToday; j++) {
-      const hour = randInt(rng, 8, 21);
+      const hour = randInt(rng, 9, 21);
       const minute = randInt(rng, 0, 59);
       const ts = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), hour, minute, 0);
       buildOrderAtTimestamp(ts);
@@ -451,20 +470,20 @@ export function getMockDatabase(referenceDate = new Date()) {
     dayCursor = new Date(dayCursor.getTime() + 86400000);
   }
 
-  // 3B. Guarantee dense last 90 days (up to 2 days ago)
+  // Dense last 90 days
   for (let d = 90; d >= 2; d--) {
     const targetDay = new Date(todayMidnight.getTime() - d * 86400000);
     const dow = targetDay.getDay();
-    const count = dow === 0 || dow === 6 ? randInt(rng, 2, 4) : randInt(rng, 3, 7);
+    const count = dow === 0 ? randInt(rng, 2, 4) : randInt(rng, 3, 7);
     for (let j = 0; j < count; j++) {
-      const hour = randInt(rng, 8, 21);
+      const hour = randInt(rng, 9, 21);
       const minute = randInt(rng, 0, 59);
       const ts = new Date(targetDay.getFullYear(), targetDay.getMonth(), targetDay.getDate(), hour, minute, 0);
       buildOrderAtTimestamp(ts);
     }
   }
 
-  // 3C. Guarantee Yesterday (9 orders)
+  // Yesterday (9 orders)
   const yesterday = new Date(todayMidnight.getTime() - 86400000);
   for (let j = 0; j < 9; j++) {
     const hour = 9 + j;
@@ -472,17 +491,16 @@ export function getMockDatabase(referenceDate = new Date()) {
     buildOrderAtTimestamp(ts, null, j === 7 ? 'Pending' : j === 8 ? 'Cancelled' : 'Completed');
   }
 
-  // 3D. Guarantee Today (7 orders placed up to current time)
+  // Today (7 orders)
   const maxTodayHour = Math.max(9, now.getHours());
   for (let j = 0; j < 7; j++) {
     const hour = Math.min(maxTodayHour, 8 + Math.floor((j * (maxTodayHour - 7)) / 7));
     const minute = hour === now.getHours() ? Math.min(now.getMinutes(), randInt(rng, 1, 50)) : randInt(rng, 5, 55);
     const ts = new Date(todayMidnight.getFullYear(), todayMidnight.getMonth(), todayMidnight.getDate(), hour, minute, 0);
-    const forcedStatus = j === 5 ? 'Pending' : j === 6 ? 'Completed' : 'Completed';
-    buildOrderAtTimestamp(ts, null, forcedStatus);
+    buildOrderAtTimestamp(ts, null, j === 5 ? 'Pending' : 'Completed');
   }
 
-  // 3E. Ensure every 'new_recent' customer has at least 1 order recently so segment numbers match
+  // Guarantee recent orders for new_recent cohort
   customers
     .filter((c) => c._profile === 'new_recent')
     .forEach((c) => {
@@ -494,7 +512,6 @@ export function getMockDatabase(referenceDate = new Date()) {
       }
     });
 
-  // Sort orders chronologically descending (newest first)
   orders.sort((a, b) => new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime());
 
   cachedDb = {

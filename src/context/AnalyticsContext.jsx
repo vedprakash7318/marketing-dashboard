@@ -33,8 +33,24 @@ export function AnalyticsProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    loadDataset(240);
-  }, [loadDataset]);
+    let active = true;
+    analyticsService
+      .fetchDataset({ simulateDelayMs: 240 })
+      .then((db) => {
+        if (!active) return;
+        setDataset(db);
+        setError(null);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err?.message || 'Failed to load analytics dataset');
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const analytics = useMemo(() => {
     if (!dataset) return null;

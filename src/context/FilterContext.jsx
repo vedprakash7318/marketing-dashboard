@@ -6,11 +6,11 @@ const FilterContext = createContext(null);
 
 export function FilterProvider({ children }) {
   const { settings } = useSettings();
-  const now = useMemo(() => new Date(), []);
+  const [referenceDate] = useState(() => new Date());
 
   const [preset, setPreset] = useState(settings.defaultDatePreset || 'last_30_days');
-  const [customStart, setCustomStart] = useState(() => toISODateInput(addDays(now, -29)));
-  const [customEnd, setCustomEnd] = useState(() => toISODateInput(now));
+  const [customStart, setCustomStart] = useState(() => toISODateInput(addDays(referenceDate, -29)));
+  const [customEnd, setCustomEnd] = useState(() => toISODateInput(referenceDate));
   const [showComparison, setShowComparison] = useState(true);
 
   const dateWindow = useMemo(
@@ -21,9 +21,9 @@ export function FilterProvider({ children }) {
           customStart,
           customEnd,
         },
-        new Date()
+        referenceDate
       ),
-    [preset, customStart, customEnd]
+    [preset, customStart, customEnd, referenceDate]
   );
 
   const setCustomRange = (startStr, endStr) => {
